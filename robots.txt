@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://romanoricato-hash.github.io/meu-pet-ideal-/sitemap.xml
