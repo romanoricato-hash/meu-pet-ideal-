@@ -261,7 +261,7 @@ footer .logo{color:#fff}
       <div class="field"><label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required></div>
       <p class="err" id="lErr" role="alert"></p>
       <button class="btn" type="submit" style="width:100%">Entrar</button>
-      <p class="small muted" style="margin-top:14px">Esqueceu a senha? Fale com o Bruno, a Irene ou o Manoel pelo WhatsApp do canil para recuperar o acesso.</p>
+      <button type="button" class="btn ghost sm" id="lEsq" style="margin-top:14px">Esqueci minha senha</button>
     </form>
   </div>
 </section>
@@ -303,7 +303,7 @@ footer .logo{color:#fff}
           </div>
           <div class="chips" id="pupFilter" role="group" aria-label="Filtrar por raça"></div>
           <div class="grid" id="pupGrid" style="margin-top:16px"></div>
-          <p class="note" id="sampleNote">Filhotes de exemplo: fotos, preços e disponibilidade reais serão publicados pelo canil.</p>
+          
         </div>
       </div>
 
@@ -359,7 +359,7 @@ footer .logo{color:#fff}
           <div class="row2">
             <div class="field"><label for="eNome">Nome completo</label><input id="eNome" autocomplete="name"></div>
             <div class="field"><label for="eApelido">Como gosta de ser chamado</label><input id="eApelido"></div>
-            <div class="field"><label for="eEmail">E-mail</label><input id="eEmail" type="email" autocomplete="email"></div>
+            <div class="field"><label for="eEmail">E-mail</label><input id="eEmail" type="email" autocomplete="email" readonly></div>
             <div class="field"><label for="eWhats">WhatsApp</label><input id="eWhats" type="tel" autocomplete="tel"></div>
             <div class="field"><label for="eCidade">Cidade e estado</label><input id="eCidade"></div>
             <div class="field"><label for="eNasc">Data de nascimento</label><input id="eNasc" type="date"></div>
@@ -471,7 +471,7 @@ footer .logo{color:#fff}
         <div class="group">
           <button class="item" id="setCopy"><span class="ic" data-i="copy"></span><span class="t"><b>Copiar meus dados</b><small>Tudo o que o site guarda sobre você</small></span></button>
           <button class="item" id="setClearFav"><span class="ic" data-i="heart"></span><span class="t"><b>Limpar favoritos</b></span></button>
-          <div class="item"><span class="ic" data-i="info"></span><span class="t"><b>Onde ficam meus dados</b><small>Nesta versão, sua conta fica salva neste aparelho e navegador.</small></span></div>
+          <div class="item"><span class="ic" data-i="info"></span><span class="t"><b>Onde ficam meus dados</b><small>Sua conta fica salva com segurança e funciona em qualquer aparelho.</small></span></div>
         </div>
         <h3>Ajuda e informações</h3>
         <div class="group">
@@ -555,8 +555,17 @@ footer .logo{color:#fff}
 </div>
 <div id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
 <script>
 {
+// ===== Firebase: cole aqui o bloco firebaseConfig do console =====
+const FB_CONFIG={apiKey:"AIzaSyC1TWZB1VrbRrKuN1A1PM9Wbz8aDI-2b8Y",authDomain:"meu-pet-ideal-37fc9.firebaseapp.com",projectId:"meu-pet-ideal-37fc9",storageBucket:"meu-pet-ideal-37fc9.firebasestorage.app",messagingSenderId:"356005217219",appId:"1:356005217219:web:d59cc1d99b86a694697376"};
+const ADMIN_UID='ub8T1OhpLzbd0PUQ3nQaX0zhYUI2';
+firebase.initializeApp(FB_CONFIG);
+const auth=firebase.auth(),db=firebase.firestore();
+if(location.hostname==='localhost'){auth.useEmulator('http://localhost:9099');db.useEmulator('localhost',8080)}
 // ===== Contatos do canil: preencha com os números reais (só dígitos, com 55 + DDD) =====
 const CONTATOS0=[
   {nome:'Bruno',whats:'',fone:''},
@@ -569,10 +578,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const mem={};
 const S={get(k,d){try{const v=localStorage.getItem('mpi:'+k);return v==null?(mem[k]??d):JSON.parse(v)}catch(e){return mem[k]??d}},
   set(k,v){mem[k]=v;try{localStorage.setItem('mpi:'+k,JSON.stringify(v));return true}catch(e){return false}}};
-const CONTATOS=CONTATOS0.map(c=>Object.assign(c,S.get('contatos',[]).find(x=>x.nome===c.nome)));
-// shortcut: admin conferido no navegador (só hash da senha no código), burlável por quem souber mexer; trocar por login de servidor (Firebase Auth) ao hospedar de verdade
-const ADMIN={email:'espaco.pet.kaleb@gmail.com',hash:'c52de0d38ac58199f7d7ba2582c45c181345b4735b85e6c3802a40bbdf4f9944'};
-async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mpi:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
+const CONTATOS=CONTATOS0.map(c=>({...c}));
 const toast=(t)=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)};
 function ask(t,p,yes){$('#mdT').textContent=t;$('#mdP').textContent=p;$('#modal').classList.remove('hidden');$('#mdYes').focus();
   $('#mdYes').onclick=()=>{$('#modal').classList.add('hidden');yes()};$('#mdNo').onclick=()=>$('#modal').classList.add('hidden')}
@@ -664,37 +670,28 @@ york:{nome:'Yorkshire Terrier',tb:'York, Yorkie',origem:'Inglaterra',porte:'Muit
  ideal:'Quem quer um cão pequeno, cheio de atitude e que solta pouco pelo pela casa.',
  curio:['Solta pouco pelo, por isso costuma incomodar menos quem tem alergia leve, mas nenhum cão é 100% hipoalergênico.','Nasce preto e castanho e vai ficando azul-aço e dourado com o tempo.']}};
 const RACAS0=JSON.parse(JSON.stringify(RACAS));
-for(const[k,v]of Object.entries(S.get('racas',{})))if(RACAS[k])Object.assign(RACAS[k],v);
 const NOTAS=[['energia','Energia'],['pelo','Queda de pelo'],['latido','Latidos'],['adestra','Facilidade de adestrar'],['criancas','Bom com crianças'],['apto','Bom para apartamento'],['escova','Cuidados com o pelo'],['calor','Tolerância ao calor']];
 const BG={pug:'#ffe0a8',salsicha:'#ffc9b2',spitz:'#ffe7c2',york:'#d9e2ea'};
 
-// ===== filhotes de exemplo =====
-const hoje=new Date();const nasc=d=>{const x=new Date(hoje);x.setDate(x.getDate()-d);return x.getTime()};
-const PUPS0=[
- {id:'p1',nome:'Thor',raca:'pug',sexo:'Macho',cor:'Abricó com máscara preta',nasc:nasc(58),status:'Disponível'},
- {id:'p2',nome:'Mel',raca:'pug',sexo:'Fêmea',cor:'Abricó',nasc:nasc(58),status:'Reservado'},
- {id:'p3',nome:'Pipoca',raca:'salsicha',sexo:'Fêmea',cor:'Vermelho, pelo curto',nasc:nasc(66),status:'Disponível'},
- {id:'p4',nome:'Fred',raca:'salsicha',sexo:'Macho',cor:'Preto e fogo',nasc:nasc(66),status:'Disponível'},
- {id:'p5',nome:'Bolinha',raca:'spitz',sexo:'Macho',cor:'Laranja',nasc:nasc(52),status:'Disponível'},
- {id:'p6',nome:'Luna',raca:'spitz',sexo:'Fêmea',cor:'Creme',nasc:nasc(52),status:'Disponível'},
- {id:'p7',nome:'Bento',raca:'york',sexo:'Macho',cor:'Preto e dourado',nasc:nasc(61),status:'Disponível'},
- {id:'p8',nome:'Nina',raca:'york',sexo:'Fêmea',cor:'Preto e dourado',nasc:nasc(61),status:'Disponível'}];
-const PUPS=S.get('pups',null)||PUPS0;
+// ===== filhotes (vêm do banco) =====
+const PUPS=[];
 const fotos=p=>p.fotos||(p.foto?[p.foto]:[]);
-const EXTRAS=Object.assign({rast:{nome:'Rastreador',valor:'',desc:'Coleira com rastreador para acompanhar onde o filhote está pelo celular.'},ped:{nome:'Pedigree',valor:'',desc:'Certificado de registro que comprova a linhagem e a pureza da raça.'}},S.get('extras',{}));
-const PIX=Object.assign({valor:'300',chave:'',link:'',texto:'Para reservar seu filhote, pedimos um valor de entrada. Assim que o canil confirmar o pagamento, o filhote fica reservado no seu nome. O restante do valor e a entrega são combinados com o Bruno, a Irene ou o Manoel.'},S.get('pix',{}));
+const EXTRAS=Object.assign({rast:{nome:'Rastreador',valor:'',desc:'Coleira com rastreador para acompanhar onde o filhote está pelo celular.'},ped:{nome:'Pedigree',valor:'',desc:'Certificado de registro que comprova a linhagem e a pureza da raça.'}});
+const PIX=Object.assign({valor:'300',chave:'',link:'',texto:'Para reservar seu filhote, pedimos um valor de entrada. Assim que o canil confirmar o pagamento, o filhote fica reservado no seu nome. O restante do valor e a entrega são combinados com o Bruno, a Irene ou o Manoel.'});
 const num=v=>{const t=String(v||'').replace(/[^\d,]/g,'').replace(',','.');return t?+t:NaN};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const precoTxt=v=>isNaN(num(v))?'Consulte o canil':brl(num(v));
-const extrasDe=p=>['rast','ped'].filter(k=>p[k]!==false);let TXT=S.get('textos',{});
-const savePups=()=>S.set('pups',PUPS)||toast('Sem espaço para salvar. Use fotos menores.');
+const extrasDe=p=>['rast','ped'].filter(k=>p[k]!==false);let TXT={};
 const idade=t=>{const s=Math.floor((Date.now()-t)/6048e5);return s+' semanas'};
 
 // ===== estado =====
 let prefs=Object.assign({theme:'sistema',font:'m',splash:true,calm:false,whats:true,mail:false},S.get('prefs',{}));
-let users=S.get('users',{});let me=null;let filtro='todos';let raca='pug';let cmp='energia';let respostas={};
-const saveUsers=()=>S.set('users',users);
-const saveMe=()=>{users[me.email]=me;saveUsers()};
+let users={},PAGOS={},me=null,meUid=null;let filtro='todos';let raca='pug';let cmp='energia';let respostas={};
+const fail=e=>{console.error(e);toast(e?.code==='permission-denied'?'Sem permissão para isso.':'Não foi possível salvar. Verifique a internet.')};
+const saveMe=()=>{const{admin,uid,...d}=me;return db.doc('users/'+meUid).set(d).catch(fail)};
+const saveCfg=(k,v)=>db.doc('config/site').set({[k]:JSON.parse(JSON.stringify(v))},{merge:true}).catch(fail);
+const ERR={'auth/email-already-in-use':'Já existe uma conta com esse e-mail. Use a aba Entrar.','auth/invalid-email':'Digite um e-mail válido.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem internet. Tente de novo.','auth/requires-recent-login':'Por segurança, saia e entre de novo antes de fazer isso.'};
+const errMsg=e=>ERR[e?.code]||'Algo deu errado. Tente de novo.';
 const first=()=>(me?.apelido||me?.nome||'').split(' ')[0];
 
 function applyPrefs(){const r=document.documentElement;
@@ -730,19 +727,25 @@ $('#fCad').onsubmit=async e=>{e.preventDefault();const err=$('#cErr');
  if(senha.length<6)return err.textContent='A senha precisa ter pelo menos 6 caracteres.';
  if(senha!==$('#cSenha2').value)return err.textContent='As senhas não são iguais.';
  if(!$('#cTermos').checked)return err.textContent='Aceite os termos para continuar.';
- if(email===ADMIN.email)return err.textContent='Este e-mail é da administração. Use a aba Entrar.';
- if(users[email])return err.textContent='Já existe uma conta com esse e-mail. Use a aba Entrar.';
- err.textContent='';
- users[email]={nome,email,whats,cidade:$('#cCidade').value.trim(),senha:await hash(senha),criado:Date.now(),escolhas:[],favs:[],msgs:[],apelido:'',nasc:'',raca:'',contato:'WhatsApp',casa:'',foto:''};
- saveUsers();login(email);toast('Conta criada! Bem-vindo, '+nome.split(' ')[0])};
+ err.textContent='';novo={nome,email,whats,cidade:$('#cCidade').value.trim(),criado:Date.now(),escolhas:[],favs:[],msgs:[],apelido:'',nasc:'',raca:'',contato:'WhatsApp',casa:'',foto:''};
+ try{await auth.createUserWithEmailAndPassword(email,senha);toast('Conta criada! Bem-vindo, '+nome.split(' ')[0])}catch(x){novo=null;err.textContent=errMsg(x)}};
+let novo=null;
 $('#fLog').onsubmit=async e=>{e.preventDefault();const email=$('#lEmail').value.trim().toLowerCase();
- if(email===ADMIN.email){if(await hash($('#lSenha').value)!==ADMIN.hash)return $('#lErr').textContent='E-mail ou senha incorretos.';
-  users[email]=Object.assign({nome:'Administração Meu Pet Ideal',email,whats:'',cidade:'',criado:Date.now(),escolhas:[],favs:[],msgs:[],contato:'WhatsApp'},users[email],{admin:true,senha:ADMIN.hash});saveUsers()}
- const u=users[email];
- if(!u||u.senha!==await hash($('#lSenha').value))return $('#lErr').textContent='E-mail ou senha incorretos.';
- $('#lErr').textContent='';login(email)};
-function login(email){me=users[email];S.set('sessao',email);$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');renderAll();route()}
-function logout(){S.set('sessao',null);me=null;$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');setTab(false);$('#fLog').reset();scrollTo(0,0)}
+ try{await auth.signInWithEmailAndPassword(email,$('#lSenha').value);$('#lErr').textContent=''}catch(x){$('#lErr').textContent=errMsg(x)}};
+$('#lEsq').onclick=async()=>{const email=$('#lEmail').value.trim();if(!okMail(email))return $('#lErr').textContent='Digite seu e-mail acima e toque de novo.';
+ try{await auth.sendPasswordResetEmail(email);$('#lErr').textContent='';toast('Enviamos um link para criar uma nova senha no seu e-mail.')}catch(x){$('#lErr').textContent=errMsg(x)}};
+let unsubMe=null,unsubAdm=[];
+async function login(u){meUid=u.uid;const ref=db.doc('users/'+u.uid);
+ try{let snap=await ref.get();
+  if(!snap.exists){const d=novo||{nome:u.uid===ADMIN_UID?'Administração Meu Pet Ideal':(u.email||'').split('@')[0],email:u.email,whats:'',cidade:'',criado:Date.now(),escolhas:[],favs:[],msgs:[],contato:'WhatsApp'};await ref.set(d);snap=await ref.get()}
+  novo=null;me={...snap.data(),email:u.email,admin:u.uid===ADMIN_UID}}catch(x){fail(x);return}
+ me.escolhas=me.escolhas||[];me.favs=me.favs||[];me.msgs=me.msgs||[];
+ $('#auth').classList.add('hidden');$('#app').classList.remove('hidden');renderAll();route();
+ unsubMe=db.doc('pagos/'+u.uid).onSnapshot(s=>{if(!me.admin){PAGOS[meUid]=s.data()||{};renderPerfil()}},()=>{});
+ if(me.admin){unsubAdm=[db.collection('users').onSnapshot(q=>{users={};q.forEach(d=>users[d.id]=d.data());renderAdmin()},fail),
+  db.collection('pagos').onSnapshot(q=>{PAGOS={};q.forEach(d=>PAGOS[d.id]=d.data());renderAdmin()},fail)]}}
+function logout(){auth.signOut()}
+function showAuth(){unsubMe?.();unsubAdm.forEach(f=>f());unsubAdm=[];me=null;meUid=null;$('#pupView').classList.add('hidden');$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');setTab(!showAuth.n++);$('#fLog').reset();scrollTo(0,0)}showAuth.n=0;
 
 // ===== navegação =====
 const NAV=[['inicio','Início','home'],['racas','Raças','paw'],['ajuda','Ajuda','help'],['perfil','Perfil','user'],['configuracoes','Ajustes','gear']];
@@ -768,7 +771,7 @@ function renderPups(){const list=PUPS.filter(p=>filtro==='todos'||p.raca===filtr
   return `<article class="pup"><div class="pic" data-open="${p.id}">${f.length?`<img src="${esc(f[0])}" alt="Foto de ${esc(p.nome)}">`:dog(p.raca)}${ch?'<span class="chosen">Escolhido</span>':''}<span class="tag${res?' res':''}">${esc(p.status)}</span><button class="iconbtn fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav?'Remover dos':'Salvar nos'} favoritos: ${esc(p.nome)}">${ico('heart')}</button></div>
   <div class="body"><h3 style="margin:0">${esc(p.nome)}</h3><p class="muted" style="margin:0 0 6px">${RACAS[p.raca].nome} · ${p.sexo}</p>
   <dl><dt>Idade</dt><dd>${idade(p.nasc)}</dd><dt>Cor</dt><dd>${esc(p.cor)}</dd><dt>Valor</dt><dd>${precoTxt(p.preco)}</dd></dl>
-  <button class="btn" data-open="${p.id}">Ver detalhes${f.length>1?' e '+f.length+' fotos':''}</button>${me.admin?`<div class="admrow"><button class="btn ghost sm" data-edit="${p.id}">Editar</button><button class="btn ghost sm" data-del="${p.id}">Excluir</button></div>`:''}</div></article>`}).join(''):'<p class="muted">Nenhum filhote aqui ainda. Toque no coração de um filhote para salvar nos favoritos.</p>'}
+  <button class="btn" data-open="${p.id}">Ver detalhes${f.length>1?' e '+f.length+' fotos':''}</button>${me.admin?`<div class="admrow"><button class="btn ghost sm" data-edit="${p.id}">Editar</button><button class="btn ghost sm" data-del="${p.id}">Excluir</button></div>`:''}</div></article>`}).join(''):`<p class="muted">${filtro==='favs'?'Nenhum favorito ainda. Toque no coração de um filhote para salvar.':PUPS.length?'Nenhum filhote desta raça no momento.':'Ainda não há filhotes publicados. Volte em breve!'}</p>`}
 $('#pupGrid').onclick=e=>{const f=e.target.closest('[data-fav]'),o=e.target.closest('[data-open]'),p=null,ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
  if(o&&!f)return openView(o.dataset.open);
  if(ed)openPup(PUPS.find(x=>x.id===ed.dataset.edit));
@@ -830,24 +833,21 @@ function renderPerfil(){avatar($('#pAv'));avatar($('#hdrAv'));$('#pName').textCo
  const row=(p,extra)=>`<li><span class="mini" style="overflow:hidden">${fotos(p)[0]?`<img src="${esc(fotos(p)[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`:dog(p.raca)}</span><span class="grow"><b>${esc(p.nome)}</b><br><span class="muted small">${RACAS[p.raca].nome} · ${p.sexo} · ${idade(p.nasc)}${extra||''}</span></span>`;
  $('#pChosen').innerHTML=me.escolhas.length?me.escolhas.map(c=>{const p=PUPS.find(x=>x.id===c.id);if(!p)return'';
   const links=CONTATOS.map(k=>k.whats?`<a class="btn wa sm" href="${waLink(k.whats,pupMsg(p,c.extras||[]))}" target="_blank" rel="noopener">Avisar ${k.nome}</a>`:'').join('');
-  return row(p,' · escolhido em '+fmtDate(c.em)+(c.pago?' · entrada confirmada':' · aguardando entrada')+((c.extras||[]).length?' · com '+c.extras.map(k=>EXTRAS[k].nome).join(' e '):''))+`${links||'<span class="small muted">O canil verá sua escolha quando os contatos forem cadastrados.</span>'}<button class="btn ghost sm" data-unpick="${p.id}">Remover</button></li>`}).join('')
+  return row(p,' · escolhido em '+fmtDate(c.em)+(PAGOS[meUid]?.[c.id]?' · entrada confirmada':' · aguardando entrada')+((c.extras||[]).length?' · com '+c.extras.map(k=>EXTRAS[k].nome).join(' e '):''))+`${links||'<span class="small muted">O canil verá sua escolha quando os contatos forem cadastrados.</span>'}<button class="btn ghost sm" data-unpick="${p.id}">Remover</button></li>`}).join('')
   :'<li class="muted">Você ainda não escolheu um filhote. Toque em “Tenho interesse” na página inicial.</li>';
  $('#pFavs').innerHTML=me.favs.length?me.favs.map(id=>{const p=PUPS.find(x=>x.id===id);return p?row(p)+`<button class="btn ghost sm" data-unfav="${id}">Remover</button></li>`:''}).join(''):'<li class="muted">Nenhum favorito ainda.</li>';
  for(const[k,id]of[['nome','eNome'],['apelido','eApelido'],['email','eEmail'],['whats','eWhats'],['cidade','eCidade'],['nasc','eNasc'],['raca','eRaca'],['contato','eContato'],['casa','eCasa']])$('#'+id).value=me[k]||(k==='contato'?'WhatsApp':'');
  $('#setMail').textContent=me.email;renderHero()}
 $('#pChosen').onclick=e=>{const b=e.target.closest('[data-unpick]');if(b){me.escolhas=me.escolhas.filter(x=>x.id!==b.dataset.unpick);saveMe();renderPerfil();renderPups()}};
 $('#pFavs').onclick=e=>{const b=e.target.closest('[data-unfav]');if(b){me.favs=me.favs.filter(x=>x!==b.dataset.unfav);saveMe();renderPerfil();renderPups()}};
-$('#fPerfil').onsubmit=e=>{e.preventDefault();const err=$('#eErr');const email=$('#eEmail').value.trim().toLowerCase(),nome=$('#eNome').value.trim();
- if(nome.length<3)return err.textContent='Digite seu nome completo.';if(!okMail(email))return err.textContent='Digite um e-mail válido.';
- if(digits($('#eWhats').value).length<10)return err.textContent='Digite seu WhatsApp com DDD.';
- if(email!==me.email&&users[email])return err.textContent='Esse e-mail já é usado em outra conta.';err.textContent='';
- if(email!==me.email){delete users[me.email];S.set('sessao',email)}
- Object.assign(me,{nome,email,apelido:$('#eApelido').value.trim(),whats:$('#eWhats').value.trim(),cidade:$('#eCidade').value.trim(),nasc:$('#eNasc').value,raca:$('#eRaca').value,contato:$('#eContato').value,casa:$('#eCasa').value.trim()});
+$('#fPerfil').onsubmit=e=>{e.preventDefault();const err=$('#eErr');const nome=$('#eNome').value.trim();
+ if(nome.length<3)return err.textContent='Digite seu nome completo.';if(digits($('#eWhats').value).length<10)return err.textContent='Digite seu WhatsApp com DDD.';err.textContent='';
+ Object.assign(me,{nome,apelido:$('#eApelido').value.trim(),whats:$('#eWhats').value.trim(),cidade:$('#eCidade').value.trim(),nasc:$('#eNasc').value,raca:$('#eRaca').value,contato:$('#eContato').value,casa:$('#eCasa').value.trim()});
  saveMe();renderPerfil();toast('Perfil atualizado')};
-$('#fSenha').onsubmit=async e=>{e.preventDefault();const err=$('#sErr');
- if(me.senha!==await hash($('#sAtual').value))return err.textContent='A senha atual está incorreta.';
+$('#fSenha').onsubmit=async e=>{e.preventDefault();const err=$('#sErr'),u=auth.currentUser;
  if($('#sNova').value.length<6)return err.textContent='A nova senha precisa ter pelo menos 6 caracteres.';
- me.senha=await hash($('#sNova').value);saveMe();err.textContent='';e.target.reset();toast('Senha alterada')};
+ try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('#sAtual').value));await u.updatePassword($('#sNova').value);err.textContent='';e.target.reset();toast('Senha alterada')}
+ catch(x){err.textContent=x.code==='auth/invalid-credential'||x.code==='auth/wrong-password'?'A senha atual está incorreta.':errMsg(x)}};
 $('#pFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),z=200,s=Math.min(img.width,img.height);c.width=c.height=z;
  c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,z,z);me.foto=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);saveMe();renderPerfil();toast('Foto atualizada')};
  img.onerror=()=>toast('Não foi possível abrir essa imagem');img.src=URL.createObjectURL(f);e.target.value=''};
@@ -863,8 +863,8 @@ $('#swWhats').onchange=e=>{me.notifWhats=e.target.checked;saveMe();toast('Prefer
 $('#swMail').onchange=e=>{me.notifMail=e.target.checked;saveMe();toast('Preferência salva')};
 $('#goSenha').onclick=e=>{e.preventDefault();location.hash='senha'};
 $('#setSair').onclick=logout;
-$('#setDel').onclick=()=>ask('Excluir sua conta?','Seu perfil, escolhas, favoritos e mensagens serão apagados deste aparelho. Isso não pode ser desfeito.',()=>{delete users[me.email];saveUsers();logout();toast('Conta excluída')});
-$('#setCopy').onclick=async()=>{const{senha,...d}=me;try{await navigator.clipboard.writeText(JSON.stringify(d,null,2));toast('Dados copiados')}catch(e){toast('Não foi possível copiar neste navegador')}};
+$('#setDel').onclick=()=>ask('Excluir sua conta?','Seu perfil, escolhas, favoritos e mensagens serão apagados. Isso não pode ser desfeito.',async()=>{const u=auth.currentUser;try{await u.delete();await db.doc('users/'+u.uid).delete().catch(()=>{});toast('Conta excluída')}catch(x){toast(errMsg(x))}});
+$('#setCopy').onclick=async()=>{const{admin,...d}=me;try{await navigator.clipboard.writeText(JSON.stringify(d,null,2));toast('Dados copiados')}catch(e){toast('Não foi possível copiar neste navegador')}};
 $('#setClearFav').onclick=()=>{me.favs=[];saveMe();renderPups();renderPerfil();toast('Favoritos limpos')};
 
 // ===== ajuda =====
@@ -888,10 +888,10 @@ const FAQ0=[['Como escolho meu filhote?','Na página inicial, abra o filhote e t
  ['Os filhotes vão vacinados e vermifugados?','Peça ao canil a carteirinha de cada filhote: ela mostra as vacinas e vermífugos já aplicados e o que falta fazer com o seu veterinário.'],
  ['Como funcionam reserva e pagamento?','As condições de reserva e as formas de pagamento são combinadas direto com o Bruno, a Irene ou o Manoel.'],
  ['Vocês entregam em outras cidades?','Fale com o canil pela central de ajuda informando sua cidade para saber as opções.'],
- ['Esqueci minha senha. E agora?','Fale com o Bruno, a Irene ou o Manoel pelo WhatsApp para recuperar o acesso.'],
+ ['Esqueci minha senha. E agora?','Na tela de entrar, digite seu e-mail e toque em “Esqueci minha senha”. Você recebe um link por e-mail para criar uma nova.'],
  ['Como deixo o site no modo escuro?','Toque no ícone de sol ou lua no topo, ou vá em Configurações, Aparência, Tema.'],
  ['Como edito ou apago meus dados?','No Perfil você edita tudo. Em Configurações, Conta, você pode excluir a conta.']];
-let FAQ=S.get('faq',null)||FAQ0;
+let FAQ=FAQ0;
 const renderFaq=()=>$('#faq').innerHTML=FAQ.map(([q,a])=>`<details class="doc"><summary>${esc(q)}</summary><div style="white-space:pre-line">${esc(a)}</div></details>`).join('');renderFaq();
 
 // ===== início do app =====
@@ -910,40 +910,42 @@ function prevFotos(){$('#uPrev').innerHTML=fotoNova.map((u,i)=>`<figure><img src
 $('#uPrev').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){fotoNova.splice(+b.dataset.rm,1);prevFotos()}};
 $('#uFoto').onchange=e=>{for(const f of[...e.target.files]){if(fotoNova.length>=6){toast('Máximo de 6 fotos');break}
  const img=new Image();img.onload=()=>{if(fotoNova.length>=6)return;const z=Math.min(1,720/Math.max(img.width,img.height)),c=document.createElement('canvas');
- c.width=Math.round(img.width*z);c.height=Math.round(img.height*z);c.getContext('2d').drawImage(img,0,0,c.width,c.height);fotoNova.push(c.toDataURL('image/jpeg',.75));URL.revokeObjectURL(img.src);prevFotos()};
+ c.width=Math.round(img.width*z);c.height=Math.round(img.height*z);c.getContext('2d').drawImage(img,0,0,c.width,c.height);fotoNova.push(c.toDataURL('image/jpeg',.7));URL.revokeObjectURL(img.src);prevFotos()};
  img.onerror=()=>toast('Não foi possível abrir uma das imagens');img.src=URL.createObjectURL(f)}e.target.value=''};
 $('#fPup').onsubmit=e=>{e.preventDefault();const nome=$('#uNome').value.trim(),n=$('#uNasc').value;
  if(!nome)return $('#uErr').textContent='Dê um nome ao filhote.';if(!n)return $('#uErr').textContent='Informe a data de nascimento.';
  const [y,m,d]=n.split('-').map(Number);
- const dados={nome,raca:RACAS[$('#uRaca').value]?$('#uRaca').value:'pug',sexo:$('#uSexo').value,cor:$('#uCor').value.trim(),nasc:new Date(y,m-1,d).getTime(),preco:$('#uPreco').value.trim(),status:$('#uStatus').value,desc:$('#uDesc').value.trim(),fotos:fotoNova.slice(),foto:undefined,rast:$('#uRast').checked,ped:$('#uPed').checked,rastV:$('#uRV').value.trim(),pedV:$('#uPV').value.trim()};
- if(editId)Object.assign(PUPS.find(x=>x.id===editId),dados);else PUPS.unshift({id:'p'+Date.now(),...dados});
- savePups();$('#pupModal').classList.add('hidden');filtro='todos';renderFilter();renderPups();renderPerfil();toast(editId?'Filhote atualizado':'Filhote publicado');if(!$('#pupView').classList.contains('hidden'))openView(editId)};
+ const dados={nome,raca:RACAS[$('#uRaca').value]?$('#uRaca').value:'pug',sexo:$('#uSexo').value,cor:$('#uCor').value.trim(),nasc:new Date(y,m-1,d).getTime(),preco:$('#uPreco').value.trim(),status:$('#uStatus').value,desc:$('#uDesc').value.trim(),fotos:fotoNova.slice(),rast:$('#uRast').checked,ped:$('#uPed').checked,rastV:$('#uRV').value.trim(),pedV:$('#uPV').value.trim()};
+ const id=editId||db.collection('pups').doc().id;dados.criado=PUPS.find(x=>x.id===id)?.criado||Date.now();
+ const bt=e.submitter||$('#fPup [type=submit]');bt.disabled=true;
+ db.doc('pups/'+id).set(dados).then(()=>{$('#pupModal').classList.add('hidden');filtro='todos';renderFilter();toast(editId?'Filhote atualizado':'Filhote publicado')})
+  .catch(x=>{$('#uErr').textContent=String(x?.message||'').includes('exceeds the maximum')?'Fotos grandes demais. Tire uma ou duas e tente de novo.':errMsg(x);fail(x)}).finally(()=>bt.disabled=false)};
 function applyTxt(){if(TXT.titulo)$('#txtTitulo').textContent=TXT.titulo;if(TXT.sub)$('#txtSub').textContent=TXT.sub;if(TXT.termos)$('#txtTermos').textContent=TXT.termos;if(TXT.priv)$('#txtPriv').textContent=TXT.priv}
-function renderAdmin(){$$('.adm').forEach(x=>x.classList.toggle('hidden',!me.admin));$('#sampleNote').classList.toggle('hidden',!PUPS.some(p=>PUPS0.some(q=>q.id===p.id)));
+function renderAdmin(){$$('.adm').forEach(x=>x.classList.toggle('hidden',!me.admin));
  if(!me.admin)return;
  $('#aCont').innerHTML=CONTATOS.map((c,i)=>`<div class="field" style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px"><span class="av" style="width:56px;height:56px">${c.foto?`<img src="${esc(c.foto)}" alt="">`:esc(c.nome[0])}</span><b style="flex:1">${esc(c.nome)}</b><label class="btn ghost sm" for="aP${i}">${c.foto?'Trocar foto':'Colocar foto'}</label><input type="file" accept="image/*" id="aP${i}" data-cf="${i}" class="hidden">${c.foto?`<button type="button" class="btn ghost sm" data-cfdel="${i}">Remover</button>`:''}</div><div class="field"><label for="aW${i}">WhatsApp de ${c.nome}</label><input id="aW${i}" inputmode="numeric" value="${esc(c.whats)}"></div><div class="field"><label for="aF${i}">Telefone de ${c.nome}</label><input id="aF${i}" type="tel" value="${esc(c.fone)}"></div>`).join('');
  $('#zVal').value=PIX.valor;$('#zChave').value=PIX.chave;$('#zLink').value=PIX.link;$('#zTxt').value=PIX.texto;
  $('#xRV').value=EXTRAS.rast.valor;$('#xPV').value=EXTRAS.ped.valor;$('#xRD').value=EXTRAS.rast.desc;$('#xPD').value=EXTRAS.ped.desc;
  $('#qTxt').value=FAQ.map(([q,a])=>q+'\n'+a).join('\n\n');fillRaca();
  $('#aTit').value=$('#txtTitulo').textContent;$('#aSub').value=$('#txtSub').textContent;$('#aTer').value=$('#txtTermos').textContent;$('#aPri').value=$('#txtPriv').textContent;
- const cl=Object.values(users).filter(u=>!u.admin);
- $('#aClientes').innerHTML=cl.length?cl.map(u=>`<li><span class="grow"><b>${esc(u.nome)}</b> · ${esc(u.whats)} · ${esc(u.email)}${u.cidade?' · '+esc(u.cidade):''}<br><span class="small muted">Escolheu: ${u.escolhas.map(c=>esc(PUPS.find(p=>p.id===c.id)?.nome||'filhote excluído')+((c.extras||[]).length?' (com '+c.extras.map(k=>EXTRAS[k].nome).join(' e ')+')':'')+` <button class="btn ghost sm" data-pago="${esc(u.email)}|${c.id}">${c.pago?'Entrada recebida ✓':'Marcar entrada recebida'}</button>`).join(' ')||'nenhum filhote ainda'}</span></span></li>`).join('')
-  :'<li class="muted">Nenhum cliente cadastrado neste aparelho.</li>'}
+ const cl=Object.entries(users).filter(([id])=>id!==ADMIN_UID);
+ $('#aClientes').innerHTML=cl.length?cl.map(([uid,u])=>`<li><span class="grow"><b>${esc(u.nome)}</b> · ${esc(u.whats)} · ${esc(u.email)}${u.cidade?' · '+esc(u.cidade):''}<br><span class="small muted">Escolheu: ${(u.escolhas||[]).map(c=>esc(PUPS.find(p=>p.id===c.id)?.nome||'filhote excluído')+((c.extras||[]).length?' (com '+c.extras.map(k=>EXTRAS[k].nome).join(' e ')+')':'')+` <button class="btn ghost sm" data-pago="${uid}|${esc(c.id)}">${PAGOS[uid]?.[c.id]?'Entrada recebida ✓':'Marcar entrada recebida'}</button>`).join(' ')||'nenhum filhote ainda'}</span></span></li>`).join('')
+  :'<li class="muted">Nenhum cliente cadastrado ainda.</li>'}
 $('#aCont').onchange=e=>{const i=e.target.dataset.cf,f=e.target.files?.[0];if(i==null||!f)return;const img=new Image();
  img.onload=()=>{const c=document.createElement('canvas'),z=200,m=Math.min(img.width,img.height);c.width=c.height=z;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);
-  CONTATOS[i].foto=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);S.set('contatos',CONTATOS)||toast('Sem espaço para salvar a foto');renderAdmin();renderAjuda();toast('Foto de '+CONTATOS[i].nome+' salva')};
+  CONTATOS[i].foto=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);saveCfg('contatos',CONTATOS);toast('Foto de '+CONTATOS[i].nome+' salva')};
  img.onerror=()=>toast('Não foi possível abrir essa imagem');img.src=URL.createObjectURL(f)};
-$('#aCont').onclick=e=>{const b=e.target.closest('[data-cfdel]');if(b){delete CONTATOS[b.dataset.cfdel].foto;S.set('contatos',CONTATOS);renderAdmin();renderAjuda()}};
+$('#aCont').onclick=e=>{const b=e.target.closest('[data-cfdel]');if(b){delete CONTATOS[b.dataset.cfdel].foto;saveCfg('contatos',CONTATOS)}};
 $('#fContatos').onsubmit=e=>{e.preventDefault();CONTATOS.forEach((c,i)=>{c.whats=digits($('#aW'+i).value);c.fone=$('#aF'+i).value.trim()});
- S.set('contatos',CONTATOS);renderAjuda();renderPerfil();toast('Contatos salvos')};
-$('#fTextos').onsubmit=e=>{e.preventDefault();TXT={titulo:$('#aTit').value.trim(),sub:$('#aSub').value.trim(),termos:$('#aTer').value.trim(),priv:$('#aPri').value.trim()};S.set('textos',TXT);applyTxt();toast('Textos salvos')};
+ saveCfg('contatos',CONTATOS).then(()=>toast('Contatos salvos'))};
+$('#fTextos').onsubmit=e=>{e.preventDefault();TXT={titulo:$('#aTit').value.trim(),sub:$('#aSub').value.trim(),termos:$('#aTer').value.trim(),priv:$('#aPri').value.trim()};saveCfg('textos',TXT).then(()=>toast('Textos salvos'))};
 $('#fPix').onsubmit=e=>{e.preventDefault();const l=$('#zLink').value.trim();if(l&&!/^https:\/\//i.test(l))return $('#zErr').textContent='O link precisa começar com https://';$('#zErr').textContent='';
- Object.assign(PIX,{valor:$('#zVal').value.trim(),chave:$('#zChave').value.trim(),link:l,texto:$('#zTxt').value.trim()||PIX.texto});S.set('pix',PIX);toast('Reserva salva')};
-$('#aClientes').onclick=e=>{const b=e.target.closest('[data-pago]');if(!b)return;const[em,id]=b.dataset.pago.split('|'),c=users[em]?.escolhas.find(x=>x.id===id);if(!c)return;
- c.pago=!c.pago;saveUsers();if(me.email===em)me=users[em];renderAdmin();toast(c.pago?'Entrada marcada como recebida':'Marcação desfeita')};
+ Object.assign(PIX,{valor:$('#zVal').value.trim(),chave:$('#zChave').value.trim(),link:l,texto:$('#zTxt').value.trim()||PIX.texto});saveCfg('pix',PIX).then(()=>toast('Reserva salva'))};
+$('#aClientes').onclick=e=>{const b=e.target.closest('[data-pago]');if(!b)return;const[uid,id]=b.dataset.pago.split('|'),v=!PAGOS[uid]?.[id];
+ db.doc('pagos/'+uid).set({[id]:v},{merge:true}).then(()=>toast(v?'Entrada marcada como recebida':'Marcação desfeita')).catch(fail)};
 $('#fExtras').onsubmit=e=>{e.preventDefault();EXTRAS.rast.valor=$('#xRV').value.trim();EXTRAS.ped.valor=$('#xPV').value.trim();EXTRAS.rast.desc=$('#xRD').value.trim();EXTRAS.ped.desc=$('#xPD').value.trim();
- S.set('extras',EXTRAS);renderPerfil();toast('Adicionais salvos')};
-$('#fFaq').onsubmit=e=>{e.preventDefault();FAQ=$('#qTxt').value.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const[q,...a]=b.split('\n');return[q.trim(),a.join('\n').trim()]});S.set('faq',FAQ);renderFaq();toast('Perguntas salvas')};
+ saveCfg('extras',EXTRAS).then(()=>toast('Adicionais salvos'))};
+$('#fFaq').onsubmit=e=>{e.preventDefault();FAQ=$('#qTxt').value.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const[q,...a]=b.split('\n');return[q.trim(),a.join('\n').trim()]});saveCfg('faq',FAQ).then(()=>toast('Perguntas salvas'))};
 const RF=[['nome','Nome'],['tb','Também chamado de'],['origem','Origem'],['porte','Porte'],['peso','Peso adulto'],['altura','Altura'],['vida','Expectativa de vida'],['resumo','Resumo'],['alim','Alimentação'],['ideal','Ideal para']];
 const RL=[['perso','Personalidade'],['cuidados','Cuidados do dia a dia'],['saude','Saúde: fique de olho'],['curio','Curiosidades']];
 $('#rSel').innerHTML=Object.entries(RACAS).map(([k,r])=>`<option value="${k}">${esc(r.nome)}</option>`).join('');
@@ -952,15 +954,15 @@ function fillRaca(){const r=RACAS[$('#rSel').value];
  $('#rLists').innerHTML=RL.map(([k,t])=>`<div class="field"><label for="rl_${k}">${t}</label><textarea id="rl_${k}" style="min-height:130px">${esc(r[k].join('\n'))}</textarea></div>`).join('');
  $('#rNotas').innerHTML=NOTAS.map(([k,t])=>`<div class="field"><label for="rn_${k}">${t}</label><select id="rn_${k}">${[1,2,3,4,5].map(n=>`<option${r.notas[k]===n?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
 $('#rSel').onchange=fillRaca;
-const saveRacas=()=>{const o={};for(const k in RACAS)o[k]=RACAS[k];S.set('racas',o);breedTabs();renderBreed();renderCmp();renderQuiz();renderPups()};
+const saveRacas=()=>saveCfg('racas',RACAS);
 $('#fRaca').onsubmit=e=>{e.preventDefault();const r=RACAS[$('#rSel').value];
  for(const[k]of RF)r[k]=$('#rf_'+k).value.trim()||r[k];for(const[k]of RL)r[k]=$('#rl_'+k).value.split('\n').map(x=>x.trim()).filter(Boolean);
  for(const[k]of NOTAS)r.notas[k]=+$('#rn_'+k).value;saveRacas();toast('Raça atualizada')};
 $('#rReset').onclick=()=>{const k=$('#rSel').value;ask('Voltar ao texto original?','As mudanças nesta raça serão perdidas.',()=>{RACAS[k]=JSON.parse(JSON.stringify(RACAS0[k]));saveRacas();fillRaca();toast('Texto original restaurado')})};
 // ===== página do filhote =====
 let viewId=null;
-function delPup(pp){ask('Excluir '+pp.nome+'?','A publicação sai do site. Isso não pode ser desfeito.',()=>{PUPS.splice(PUPS.indexOf(pp),1);savePups();$('#pupView').classList.add('hidden');renderPups();renderPerfil();toast('Publicação excluída')})}
-function openView(id){const p=PUPS.find(x=>x.id===id);if(!p)return;viewId=id;const f=fotos(p),ch=me.escolhas.find(x=>x.id===id),res=p.status!=='Disponível',ex=extrasDe(p);
+function delPup(pp){ask('Excluir '+pp.nome+'?','A publicação sai do site. Isso não pode ser desfeito.',()=>db.doc('pups/'+pp.id).delete().then(()=>{$('#pupView').classList.add('hidden');toast('Publicação excluída')}).catch(fail))}
+function openView(id,keep){const p=PUPS.find(x=>x.id===id);if(!p)return;const sel=keep?pvSel():null;viewId=id;const f=fotos(p),ch=me.escolhas.find(x=>x.id===id),res=p.status!=='Disponível',ex=extrasDe(p);
  $('#pvTop').textContent=p.nome;
  $('#pvAdm').innerHTML=me.admin?`<button class="btn ghost sm" data-ved>Editar</button> <button class="btn ghost sm" data-vdel>Excluir</button>`:'';
  const facts=[['Raça',RACAS[p.raca].nome],['Sexo',p.sexo],['Idade',idade(p.nasc)],['Nascimento',fmtDate(p.nasc)],['Cor',p.cor||'—'],['Situação',p.status]];
@@ -974,7 +976,7 @@ function openView(id){const p=PUPS.find(x=>x.id===id);if(!p)return;viewId=id;con
   <div class="total"><span>Total</span><span id="pvTot"></span></div>
   <button class="btn${ch?' done':''}" style="width:100%" id="pvPick" ${res&&!ch?'disabled':''}>${ch?'Escolhido · desfazer':res?esc(p.status):'Tenho interesse'}</button>
   <div id="pvWa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div></div>`;
- $('#pupView').classList.remove('hidden');$('#pupView').scrollTop=0;pvTotal();$('#pvBack').focus()}
+ $('#pupView').classList.remove('hidden');if(!keep){$('#pupView').scrollTop=0;$('#pvBack').focus()}else if(!ch)sel.forEach(k=>{const i=$(`#pvBody [data-x="${k}"]`);if(i)i.checked=true});pvTotal()}
 const pvSel=()=>$$('#pvBody [data-x]:checked').map(x=>x.dataset.x);
 function pvTotal(){const p=PUPS.find(x=>x.id===viewId),ex=pvSel(),t=total(p,ex),ch=me.escolhas.some(x=>x.id===viewId);
  $('#pvTot').textContent=t?brl(t):'Consulte o canil';
@@ -999,7 +1001,7 @@ function openRes(p,ex){const v=num(PIX.valor),link=/^https:\/\//i.test(PIX.link)
  $('#resModal').classList.remove('hidden');$('#rsYes').focus();
  $('#rsNo').onclick=()=>$('#resModal').classList.add('hidden');
  const cp=$('#rsCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PIX.chave);toast('Chave Pix copiada')}catch(e){$('#rsKey').select();toast('Selecione e copie a chave')}};
- $('#rsYes').onclick=()=>{me.escolhas.push({id:p.id,em:Date.now(),extras:ex,pago:false});saveMe();$('#resModal').classList.add('hidden');renderPups();renderPerfil();openView(p.id);toast(p.nome+' foi para o seu perfil! Aguardando a entrada.')}}
+ $('#rsYes').onclick=()=>{me.escolhas.push({id:p.id,em:Date.now(),extras:ex});saveMe();$('#resModal').classList.add('hidden');renderPups();renderPerfil();openView(p.id);toast(p.nome+' foi para o seu perfil! Aguardando a entrada.')}}
 $('#pvBody').addEventListener('scroll',e=>{if(e.target.id!=='pvGal')return;const i=Math.round(e.target.scrollLeft/e.target.clientWidth);$$('#pvBody .thumbs button').forEach((b,j)=>b.setAttribute('aria-current',i===j))},true);
 $('#pvAdm').onclick=e=>{const p=PUPS.find(x=>x.id===viewId);if(e.target.closest('[data-ved]'))openPup(p);if(e.target.closest('[data-vdel]'))delPup(p)};
 $('#pvBack').onclick=()=>$('#pupView').classList.add('hidden');
@@ -1012,7 +1014,14 @@ function renderAll(){renderAdmin();renderPerfil();renderFilter();renderPups();re
 const lg=dog('pug');$('#hdrLogo').innerHTML=lg;$('#ftLogo').innerHTML=dog('pug','#ffffff');
 applyPrefs();authArt();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyPrefs);
-splash(()=>{const s=S.get('sessao',null);if(s&&users[s])login(s);else{$('#auth').classList.remove('hidden')}});
+const rerender=()=>{if(me){renderPups();renderPerfil();renderAjuda();renderAdmin();if(!$('#pupView').classList.contains('hidden')){PUPS.some(p=>p.id===viewId)?openView(viewId,true):$('#pupView').classList.add('hidden')}}};
+db.collection('pups').orderBy('criado','desc').onSnapshot(q=>{PUPS.length=0;q.forEach(d=>RACAS[d.data().raca]&&PUPS.push({id:d.id,...d.data()}));rerender()},e=>console.error(e));
+db.doc('config/site').onSnapshot(s=>{const c=s.data()||{};
+ if(c.contatos)CONTATOS.forEach(k=>{const x=c.contatos.find(y=>y.nome===k.nome);for(const f of['whats','fone','foto'])x&&x[f]?k[f]=x[f]:delete k[f]});
+ if(c.textos)TXT=c.textos;if(c.extras)for(const k in EXTRAS)Object.assign(EXTRAS[k],c.extras[k]);if(c.pix)Object.assign(PIX,c.pix);if(c.faq)FAQ=c.faq;
+ if(c.racas)for(const k in RACAS)if(c.racas[k])RACAS[k]=c.racas[k];
+ applyTxt();renderFaq();breedTabs();if(me){renderBreed();renderCmp();renderQuiz()}rerender()},e=>console.error(e));
+splash(()=>auth.onAuthStateChanged(u=>u?login(u):showAuth()));
 }
 </script>
 </body>
