@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Pet Ideal</title>
+<meta name="claude:search" content="Site de canil para venda de filhotes de Pug, Dachshund (salsicha), Spitz Alemão (Lulu da Pomerânia) e Yorkshire. O visitante cria uma conta, escolhe filhotes, edita o perfil, ajusta tema claro ou escuro nas configurações e fala com o canil pela central de ajuda. Cada filhote tem página com fotos, descrição e adicionais opcionais de rastreador e pedigree. A administração do canil publica, edita e exclui filhotes e edita contatos, textos, raças e perguntas. Tem abertura animada, guia completo das raças e um teste de qual raça combina com você, em estilo de app com cores coral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17100d);--ink:light-dark(#22140e,#f8ece6);--soft:light-dark(#fff2eb,#241813);--card:light-dark(#ffffff,#1f1511);--line:light-dark(#f1ddd2,#3b2a23);--muted:light-dark(#6e5a51,#bba79e);--brand:#ff5a36;--brand2:light-dark(#e2431f,#ff7a5c);--choc:light-dark(#3b2219,#0f0907);--sun:#ffc23d;--ok:light-dark(#127a46,#5fd69a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,.logo{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0 0 .4em;font-weight:600}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:22px}h4{font-size:18px}
+p{margin:0 0 .8em}a{color:var(--brand2)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,5vw,64px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--brand);color:#fff;font-weight:800;text-decoration:none}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.light{background:#fff;color:#22140e}
+.btn.wa{background:#1faa59}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted)}.small{font-size:14px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-weight:700;font-size:15px}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);outline:0}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
+.err{color:#d42b10;font-weight:700;min-height:1.4em;font-size:15px}
+:root[data-theme=dark] .err{color:#ff8a70}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hidden{display:none!important}
+
+/* abertura */
+#splash{position:fixed;inset:0;z-index:100;background:var(--brand);display:grid;place-items:center;color:#fff;transition:transform .6s cubic-bezier(.7,0,.3,1),opacity .4s}
+#splash.out{transform:translateY(-100%)}
+#splash .in{display:grid;justify-items:center;gap:6px}
+#splash svg.dog{width:150px;height:150px;animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+#splash .name{font:700 clamp(34px,8vw,56px)/1 Fredoka,sans-serif;display:flex}
+#splash .name span{display:inline-block;animation:rise .5s cubic-bezier(.3,1.4,.5,1) both}
+#splash .paws{display:flex;gap:14px;height:28px}
+#splash .paws svg{width:24px;fill:#fff;opacity:0;animation:paw .3s ease-out forwards}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes paw{from{opacity:0;transform:scale(.4)}to{opacity:.9;transform:none}}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
+
+/* entrada */
+#auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#auth .art{background:var(--brand);color:#fff;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+#auth .art .dogs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:440px}
+#auth .art .dogs svg{width:100%;height:auto}
+#auth .form{padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;max-width:560px;width:100%;margin:0 auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px;margin-bottom:22px}
+.tabs button{min-height:44px;border:0;border-radius:999px;background:transparent;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 2px 8px #0002}
+.check{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;font-size:15px}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--brand);margin-top:2px}
+@media(max-width:820px){#auth{grid-template-columns:1fr}#auth .art .dogs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* app */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:66px}
+.logo{display:flex;align-items:center;gap:8px;font-size:24px;color:var(--ink);text-decoration:none;margin:0}
+.logo svg{width:38px;height:38px}
+nav.main{display:flex;gap:4px;margin-left:auto}
+nav.main a,nav.bottom a{display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-weight:800;border-radius:999px;padding:0 14px;min-height:44px}
+nav.main a[aria-current=page]{color:var(--ink);background:var(--soft)}
+nav svg,.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center;flex:none}
+.av{width:44px;height:44px;border-radius:50%;background:var(--sun);color:#22140e;display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none;text-decoration:none}
+.av img{width:100%;height:100%;object-fit:cover}
+nav.bottom{display:none}
+@media(max-width:860px){
+ nav.main{display:none}
+ header.top .tools{margin-left:auto}
+ nav.bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+ nav.bottom a{flex-direction:column;gap:2px;font-size:12px;padding:8px 0;min-height:58px;justify-content:center;border-radius:0}
+ nav.bottom a[aria-current=page]{color:var(--brand2)}
+ main{padding-bottom:76px}
+}
+.tools{display:flex;gap:8px;align-items:center}
+
+/* início */
+.hero{background:var(--brand);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.hero p{font-size:18px;max-width:34em}
+.hero .pack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hero .pack figure{margin:0;position:relative}
+.hero .pack svg{width:100%;height:auto;display:block}
+.hero .pack figcaption{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#fff;color:#22140e;font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero .pack{grid-template-columns:repeat(4,minmax(0,1fr))}.hero .pack figcaption{font-size:12px;padding:2px 8px}}
+.secthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.pup{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.pup .pic{background:var(--soft);position:relative;aspect-ratio:4/3;display:grid;place-items:center}
+.pup .pic svg{height:88%;width:auto}.pup .pic img{width:100%;height:100%;object-fit:cover}#uPrev{display:flex;gap:8px;flex-wrap:wrap}#uPrev figure{margin:0;position:relative}#uPrev img{height:90px;width:90px;object-fit:cover;border-radius:12px;display:block}#uPrev button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-weight:800}
+.pup .pic{cursor:pointer}.pup .chosen{position:absolute;bottom:10px;left:12px;background:var(--ok);color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px}
+#pupView{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto}
+#pupView .bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+#pupView .bar .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.pv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);padding-block:24px 100px}
+@media(max-width:800px){.pv{grid-template-columns:1fr}}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:24px;background:var(--soft);aspect-ratio:4/3}
+.gal>*{flex:0 0 100%;scroll-snap-align:start;display:grid;place-items:center}
+.gal img{width:100%;height:100%;object-fit:cover}.gal svg{height:85%;width:auto}
+.galnav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.thumbs{display:flex;gap:8px;overflow-x:auto}.thumbs button{flex:none;width:56px;height:56px;padding:0;border-radius:10px;border:2px solid transparent;overflow:hidden;background:var(--soft)}.thumbs button[aria-current=true]{border-color:var(--brand)}.thumbs img{width:100%;height:100%;object-fit:cover}
+.extra{display:flex;gap:12px;align-items:flex-start;padding:14px;border:2px solid var(--line);border-radius:16px;margin-bottom:10px;cursor:pointer}
+.extra:has(input:checked){border-color:var(--brand);background:var(--soft)}
+.extra input{width:22px;height:22px;accent-color:var(--brand);flex:none;margin-top:2px}
+.extra .grow{flex:1}.extra b.v{white-space:nowrap}
+.total{display:flex;justify-content:space-between;gap:12px;font-size:20px;font-family:Fredoka,sans-serif;font-weight:600;padding:12px 0;border-top:2px solid var(--line);margin-top:6px}.pup .admrow{display:flex;gap:8px;margin-top:8px}.pup .admrow .btn{flex:1;margin:0}
+.pup .tag{position:absolute;top:12px;left:12px;background:var(--card);border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px}
+.pup .tag.res{background:var(--sun);color:#22140e}
+.pup .fav{position:absolute;top:8px;right:8px;background:var(--card)}
+.pup .fav[aria-pressed=true]{color:var(--brand)}
+.pup .fav[aria-pressed=true] svg{fill:var(--brand)}
+.pup .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pup dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0 0 8px;font-size:15px}
+.pup dt{color:var(--muted)}.pup dd{margin:0;font-weight:700}
+.pup .btn{margin-top:auto}
+.pup .btn.done{background:var(--ok)}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+
+/* raças */
+.breeds{background:var(--soft)}
+.bpanel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(18px,4vw,48px);margin-top:20px}
+.bpanel .portrait{background:var(--card);border-radius:28px;padding:20px;text-align:center;align-self:start;position:sticky;top:86px}
+.bpanel .portrait svg{width:min(100%,300px);height:auto}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;text-align:left}
+.facts div{background:var(--soft);border-radius:14px;padding:8px 12px}
+.facts b{display:block;font-size:18px;font-family:Fredoka,sans-serif;font-weight:600}
+.facts span{font-size:13px;color:var(--muted)}
+.rate{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 12px;align-items:center;margin:8px 0 22px}
+.rate .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.rate .bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.rate span{font-size:15px;font-weight:700}
+.info h4{margin-top:18px}
+.info ul{margin:0;padding-left:1.2em}.info li{margin-bottom:4px}
+@media(max-width:760px){.bpanel{grid-template-columns:1fr}.bpanel .portrait{position:static}}
+.compare{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,32px);margin-top:36px}
+.cmp{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin-top:14px}
+.cmp .bar{height:26px;border-radius:8px;background:var(--soft);overflow:hidden}
+.cmp .bar i{display:block;height:100%;background:var(--choc)}
+:root .cmp .bar i.top{background:var(--brand)}
+.quiz{background:var(--choc);color:#fff;border-radius:24px;padding:clamp(18px,3vw,36px);margin-top:24px}
+.quiz .q{margin-bottom:16px}
+.quiz .q p{font-weight:800;margin-bottom:8px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:8px}
+.quiz .opts button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:700}
+.quiz .opts button[aria-pressed=true]{background:#fff;color:#22140e;border-color:#fff}
+.quiz .res{background:#ffffff14;border-radius:18px;padding:16px;margin-top:10px}
+.quiz .res b{color:var(--sun)}
+
+/* páginas */
+.page{max-width:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px);margin-bottom:18px}
+.phead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.bigav{width:96px;height:96px;font-size:36px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list li:last-child{border-bottom:0}
+.list .grow{flex:1 1 180px}
+.list .mini{width:56px;height:56px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:none}
+.list .mini svg{width:48px;height:48px}
+.set h3{font-size:15px;color:var(--muted);font-family:Nunito,sans-serif;font-weight:800;margin:22px 4px 8px}
+.set .group{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.set .item{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;text-decoration:none;color:inherit}
+.set .item:last-child{border-bottom:0}
+.set .item .ic{width:38px;height:38px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--brand2)}
+.set .item .t{flex:1}.set .item .t b{display:block}.set .item .t small{color:var(--muted);font-size:14px}
+.set .item.danger{color:#d42b10}
+:root[data-theme=dark] .set .item.danger{color:#ff8a70}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 12px;border:0;border-radius:999px;background:none;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.sw{position:relative;width:52px;height:32px;flex:none;appearance:none;-webkit-appearance:none;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}
+.sw:checked{background:var(--brand)}.sw:checked::after{left:23px}
+details.doc summary{cursor:pointer;font-weight:800;padding:14px 16px;min-height:52px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.doc summary::after{content:"+";font-size:22px;line-height:1}
+details.doc[open] summary::after{content:"–"}
+details.doc>div{padding:0 16px 16px}
+details.doc{border-bottom:1px solid var(--line)}details.doc:last-child{border-bottom:0}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-bottom:18px}
+.person{background:var(--brand);color:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.person:nth-child(3n+2){background:var(--choc)}.person:nth-child(3n){background:#1f6f8b}
+.person .av{width:64px;height:64px;font-size:26px}
+.person .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.hero.help{padding-bottom:0}
+footer{background:var(--choc);color:#f8ece6;margin-top:0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+footer a{color:#fff}
+footer .logo{color:#fff}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#modal{position:fixed;inset:0;z-index:80;background:#0008;display:grid;place-items:center;padding:16px}
+#modal .box{background:var(--card);border-radius:24px;padding:24px;max-width:440px;width:100%}
+#modal .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+:root.calm *,:root.calm *::before,:root.calm *::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}
+</style>
+</head>
+<body>
+
+<div id="splash" aria-hidden="true">
+  <div class="in">
+    <div id="splashDog"></div>
+    <div class="name" id="splashName"></div>
+    <div class="paws" id="splashPaws"></div>
+  </div>
+</div>
+
+<section id="auth" class="hidden" aria-label="Entrar ou criar conta">
+  <div class="art">
+    <a class="logo" style="color:#fff" href="#inicio"><span id="authLogo"></span>Meu Pet Ideal</a>
+    <div>
+      <h1>Seu próximo melhor amigo está aqui</h1>
+      <p style="font-size:18px;max-width:30em">Crie sua conta para ver os filhotes disponíveis, marcar o seu preferido e falar direto com o canil.</p>
+    </div>
+    <div class="dogs" id="authDogs"></div>
+  </div>
+  <div class="form">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabCad" aria-selected="true">Criar conta</button>
+      <button role="tab" id="tabLog" aria-selected="false">Entrar</button>
+    </div>
+    <form id="fCad" novalidate>
+      <h2>Criar meu perfil</h2>
+      <p class="muted">Assim o canil sabe quem é você e qual filhote você escolheu.</p>
+      <div class="field"><label for="cNome">Nome completo</label><input id="cNome" autocomplete="name" required></div>
+      <div class="row2">
+        <div class="field"><label for="cEmail">E-mail</label><input id="cEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="cWhats">WhatsApp</label><input id="cWhats" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" required></div>
+      </div>
+      <div class="field"><label for="cCidade">Cidade e estado</label><input id="cCidade" autocomplete="address-level2" placeholder="Ex.: Campinas, SP"></div>
+      <div class="row2">
+        <div class="field"><label for="cSenha">Senha</label><input id="cSenha" type="password" autocomplete="new-password" minlength="6" required></div>
+        <div class="field"><label for="cSenha2">Repita a senha</label><input id="cSenha2" type="password" autocomplete="new-password" required></div>
+      </div>
+      <label class="check"><input type="checkbox" id="cTermos"> <span>Li e aceito os termos de uso e a política de privacidade.</span></label>
+      <p class="err" id="cErr" role="alert"></p>
+      <button class="btn" type="submit" style="width:100%">Criar conta e entrar</button>
+    </form>
+    <form id="fLog" class="hidden" novalidate>
+      <h2>Que bom te ver de novo</h2>
+      <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required></div>
+      <p class="err" id="lErr" role="alert"></p>
+      <button class="btn" type="submit" style="width:100%">Entrar</button>
+      <p class="small muted" style="margin-top:14px">Esqueceu a senha? Fale com o Bruno, a Irene ou o Manoel pelo WhatsApp do canil para recuperar o acesso.</p>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#inicio"><span id="hdrLogo"></span>Meu Pet Ideal</a>
+      <nav class="main" aria-label="Principal" id="navMain"></nav>
+      <div class="tools">
+        <button class="iconbtn" id="themeBtn" aria-label="Alternar tema claro ou escuro"></button>
+        <a class="av" id="hdrAv" href="#perfil" aria-label="Meu perfil"></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- INÍCIO -->
+    <section data-view="inicio">
+      <div class="hero band">
+        <div class="wrap">
+          <div>
+            <p style="font-weight:800;margin-bottom:6px" id="hello">Olá!</p>
+            <h1 id="txtTitulo">Filhotes de Pug, Salsicha, Spitz e Yorkshire criados com carinho</h1>
+            <p id="txtSub">Veja quem está disponível, marque o seu preferido e o canil entra em contato com você.</p>
+            <div class="acts">
+              <a class="btn light" href="#filhotes">Ver filhotes</a>
+              <a class="btn ghost" style="color:#fff;box-shadow:inset 0 0 0 2px #ffffff88" href="#teste">Qual raça combina comigo?</a>
+            </div>
+          </div>
+          <div class="pack" id="heroPack"></div>
+        </div>
+      </div>
+      <div class="band" id="filhotes">
+        <div class="wrap">
+          <div class="secthead">
+            <div><h2>Filhotes disponíveis</h2><p class="muted" style="margin:0">Toque em um filhote para ver as fotos e os detalhes.</p></div>
+            <button class="btn adm hidden" id="pubBtn">+ Publicar filhote</button>
+          </div>
+          <div class="chips" id="pupFilter" role="group" aria-label="Filtrar por raça"></div>
+          <div class="grid" id="pupGrid" style="margin-top:16px"></div>
+          <p class="note" id="sampleNote">Filhotes de exemplo: fotos, preços e disponibilidade reais serão publicados pelo canil.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <section data-view="racas" class="hidden">
+      <div class="breeds band" id="saiba">
+        <div class="wrap">
+          <h2>Saiba sua melhor escolha</h2>
+          <p class="muted" style="max-width:44em">Tudo sobre as quatro raças do canil: tamanho, personalidade, cuidados e saúde. No fim, faça o teste e descubra qual combina com a sua rotina.</p>
+          <div class="chips" id="breedTabs" role="tablist" aria-label="Raças"></div>
+          <div class="bpanel" id="breedPanel"></div>
+
+          <div class="compare">
+            <h3>Compare as quatro raças</h3>
+            <div class="chips" id="cmpTabs" role="group" aria-label="Característica"></div>
+            <div id="cmpBars"></div>
+            <p class="note">Notas de 1 a 5, aproximadas, a partir dos padrões das raças. Cada cão é único.</p>
+          </div>
+
+          <div class="quiz" id="teste">
+            <h3>Teste: qual raça combina com você?</h3>
+            <div id="quizQ"></div>
+            <div class="res" id="quizRes" aria-live="polite">Responda as perguntas para ver o resultado.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section data-view="perfil" class="hidden band">
+      <div class="wrap page">
+        <div class="phead">
+          <div class="av bigav" id="pAv"></div>
+          <div style="flex:1 1 200px"><h2 id="pName" style="margin:0"></h2><p class="muted" style="margin:0" id="pSince"></p></div>
+          <label class="btn ghost sm" for="pFoto">Trocar foto</label>
+          <input type="file" id="pFoto" accept="image/*" class="hidden">
+          <button class="btn ghost sm" id="pFotoDel">Remover foto</button>
+        </div>
+
+        <div class="card">
+          <h3>Meus filhotes escolhidos</h3>
+          <ul class="list" id="pChosen"></ul>
+        </div>
+
+        <div class="card">
+          <h3>Favoritos</h3>
+          <ul class="list" id="pFavs"></ul>
+        </div>
+
+        <form class="card" id="fPerfil" novalidate>
+          <h3>Meus dados</h3>
+          <div class="row2">
+            <div class="field"><label for="eNome">Nome completo</label><input id="eNome" autocomplete="name"></div>
+            <div class="field"><label for="eApelido">Como gosta de ser chamado</label><input id="eApelido"></div>
+            <div class="field"><label for="eEmail">E-mail</label><input id="eEmail" type="email" autocomplete="email"></div>
+            <div class="field"><label for="eWhats">WhatsApp</label><input id="eWhats" type="tel" autocomplete="tel"></div>
+            <div class="field"><label for="eCidade">Cidade e estado</label><input id="eCidade"></div>
+            <div class="field"><label for="eNasc">Data de nascimento</label><input id="eNasc" type="date"></div>
+            <div class="field"><label for="eRaca">Raça preferida</label><select id="eRaca"><option value="">Ainda não sei</option></select></div>
+            <div class="field"><label for="eContato">Prefiro ser contatado por</label><select id="eContato"><option>WhatsApp</option><option>Ligação</option><option>E-mail</option></select></div>
+          </div>
+          <div class="field"><label for="eCasa">Conte sobre sua casa</label><textarea id="eCasa" placeholder="Ex.: moro em apartamento, tenho uma filha de 6 anos e outro cachorro."></textarea></div>
+          <p class="err" id="eErr" role="alert"></p>
+          <button class="btn" type="submit">Salvar alterações</button>
+        </form>
+
+        <form class="card" id="fSenha" novalidate>
+          <h3 id="senha">Alterar senha</h3>
+          <div class="row2">
+            <div class="field"><label for="sAtual">Senha atual</label><input id="sAtual" type="password" autocomplete="current-password"></div>
+            <div class="field"><label for="sNova">Nova senha</label><input id="sNova" type="password" autocomplete="new-password"></div>
+          </div>
+          <p class="err" id="sErr" role="alert"></p>
+          <button class="btn ghost" type="submit">Alterar senha</button>
+        </form>
+        <button class="btn ghost" id="pSair">Sair da conta</button>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES -->
+    <section data-view="configuracoes" class="hidden band">
+      <div class="wrap page set">
+        <h2>Configurações</h2>
+        <div class="adm hidden" id="painel">
+          <h3>Painel do canil (administrador)</h3>
+          <form class="card" id="fContatos" novalidate>
+            <h4>Contatos da central de ajuda</h4>
+            <p class="small muted">WhatsApp só com números: 55 + DDD + número. Ex.: 5511912345678</p>
+            <div class="row2" id="aCont"></div>
+            <button class="btn" type="submit">Salvar contatos</button>
+          </form>
+          <form class="card" id="fTextos" novalidate>
+            <h4>Textos do site</h4>
+            <div class="field"><label for="aTit">Título da página inicial</label><input id="aTit"></div>
+            <div class="field"><label for="aSub">Frase abaixo do título</label><textarea id="aSub"></textarea></div>
+            <div class="field"><label for="aTer">Termos de uso</label><textarea id="aTer"></textarea></div>
+            <div class="field"><label for="aPri">Política de privacidade</label><textarea id="aPri"></textarea></div>
+            <button class="btn" type="submit">Salvar textos</button>
+          </form>
+          <form class="card" id="fPix" novalidate>
+            <h4>Reserva com entrada via Pix</h4>
+            <p class="small muted">Aparece quando o cliente toca em “Tenho interesse”.</p>
+            <div class="row2">
+              <div class="field"><label for="zVal">Valor da entrada (R$)</label><input id="zVal" inputmode="decimal" placeholder="Ex.: 500"></div>
+              <div class="field"><label for="zChave">Chave Pix</label><input id="zChave" placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória"></div>
+            </div>
+            <div class="field"><label for="zLink">Link do Pix (opcional)</label><input id="zLink" inputmode="url" placeholder="https://..."></div>
+            <div class="field"><label for="zTxt">Texto da reserva</label><textarea id="zTxt"></textarea></div>
+            <p class="err" id="zErr" role="alert"></p>
+            <button class="btn" type="submit">Salvar reserva</button>
+          </form>
+          <form class="card" id="fExtras" novalidate>
+            <h4>Adicionais: rastreador e pedigree</h4>
+            <p class="small muted">Valor padrão para os filhotes. Dá para mudar o valor de um filhote específico em Editar, no cartão dele.</p>
+            <div class="row2">
+              <div class="field"><label for="xRV">Valor do rastreador (R$)</label><input id="xRV" inputmode="decimal"></div>
+              <div class="field"><label for="xPV">Valor do pedigree (R$)</label><input id="xPV" inputmode="decimal"></div>
+            </div>
+            <div class="field"><label for="xRD">Descrição do rastreador</label><textarea id="xRD"></textarea></div>
+            <div class="field"><label for="xPD">Descrição do pedigree</label><textarea id="xPD"></textarea></div>
+            <button class="btn" type="submit">Salvar adicionais</button>
+          </form>
+          <form class="card" id="fRaca" novalidate>
+            <h4>Informações das raças</h4>
+            <div class="field"><label for="rSel">Raça para editar</label><select id="rSel"></select></div>
+            <div class="row2" id="rFields"></div>
+            <p class="small muted">Nas listas, escreva um item por linha.</p>
+            <div id="rLists"></div>
+            <h4>Notas de 1 a 5</h4>
+            <div class="row2" id="rNotas"></div>
+            <button class="btn" type="submit">Salvar raça</button>
+            <button class="btn ghost" type="button" id="rReset">Voltar ao texto original</button>
+          </form>
+          <form class="card" id="fFaq" novalidate>
+            <h4>Perguntas frequentes</h4>
+            <p class="small muted">Primeira linha: pergunta. Linhas seguintes: resposta. Deixe uma linha em branco entre uma pergunta e outra.</p>
+            <div class="field"><label for="qTxt">Perguntas e respostas</label><textarea id="qTxt" style="min-height:260px"></textarea></div>
+            <button class="btn" type="submit">Salvar perguntas</button>
+          </form>
+          <div class="card"><h4>Clientes cadastrados e filhotes escolhidos</h4><ul class="list" id="aClientes"></ul></div>
+        </div>
+        <h3>Aparência</h3>
+        <div class="group">
+          <div class="item"><span class="ic" data-i="sun"></span><span class="t"><b>Tema</b><small>Claro, escuro ou igual ao aparelho</small></span>
+            <span class="seg" id="segTheme"><button data-v="claro">Claro</button><button data-v="escuro">Escuro</button><button data-v="sistema">Sistema</button></span></div>
+          <div class="item"><span class="ic" data-i="text"></span><span class="t"><b>Tamanho do texto</b></span>
+            <span class="seg" id="segFont"><button data-v="p">A-</button><button data-v="m">A</button><button data-v="g">A+</button></span></div>
+          <label class="item"><span class="ic" data-i="play"></span><span class="t"><b>Animação de abertura</b><small>Mostra a abertura toda vez que entrar</small></span><input type="checkbox" class="sw" id="swSplash"></label>
+          <label class="item"><span class="ic" data-i="calm"></span><span class="t"><b>Reduzir movimentos</b><small>Desliga animações e transições</small></span><input type="checkbox" class="sw" id="swCalm"></label>
+        </div>
+        <h3>Notificações</h3>
+        <div class="group">
+          <label class="item"><span class="ic" data-i="chat"></span><span class="t"><b>Novas ninhadas pelo WhatsApp</b><small>O canil avisa quando nascerem filhotes da sua raça preferida</small></span><input type="checkbox" class="sw" id="swWhats"></label>
+          <label class="item"><span class="ic" data-i="mail"></span><span class="t"><b>Novidades por e-mail</b></span><input type="checkbox" class="sw" id="swMail"></label>
+        </div>
+        <h3>Conta</h3>
+        <div class="group">
+          <a class="item" href="#perfil"><span class="ic" data-i="user"></span><span class="t"><b>Editar perfil</b><small id="setMail"></small></span></a>
+          <a class="item" href="#perfil" id="goSenha"><span class="ic" data-i="lock"></span><span class="t"><b>Alterar senha</b></span></a>
+          <button class="item" id="setSair"><span class="ic" data-i="out"></span><span class="t"><b>Sair da conta</b></span></button>
+          <button class="item danger" id="setDel"><span class="ic" data-i="trash"></span><span class="t"><b>Excluir minha conta</b><small>Apaga perfil, escolhas e favoritos</small></span></button>
+        </div>
+        <h3>Privacidade e dados</h3>
+        <div class="group">
+          <button class="item" id="setCopy"><span class="ic" data-i="copy"></span><span class="t"><b>Copiar meus dados</b><small>Tudo o que o site guarda sobre você</small></span></button>
+          <button class="item" id="setClearFav"><span class="ic" data-i="heart"></span><span class="t"><b>Limpar favoritos</b></span></button>
+          <div class="item"><span class="ic" data-i="info"></span><span class="t"><b>Onde ficam meus dados</b><small>Nesta versão, sua conta fica salva neste aparelho e navegador.</small></span></div>
+        </div>
+        <h3>Ajuda e informações</h3>
+        <div class="group">
+          <a class="item" href="#ajuda"><span class="ic" data-i="help"></span><span class="t"><b>Central de ajuda</b><small>Fale com o Bruno, a Irene ou o Manoel</small></span></a>
+          <div class="item"><span class="ic" data-i="globe"></span><span class="t"><b>Idioma</b></span><span class="muted">Português (Brasil)</span></div>
+          <details class="doc"><summary>Termos de uso</summary><div class="muted" id="txtTermos" style="white-space:pre-line">Texto dos termos de uso a ser enviado pelo canil. Ele deve explicar reserva, pagamento, entrega e garantia dos filhotes.</div></details>
+          <details class="doc"><summary>Política de privacidade</summary><div class="muted" id="txtPriv" style="white-space:pre-line">Coletamos nome, e-mail, WhatsApp, cidade e as suas escolhas de filhotes apenas para o atendimento do canil. Você pode editar ou excluir seus dados a qualquer momento nesta tela. Texto final a ser revisado pelo canil, conforme a LGPD.</div></details>
+          <div class="item"><span class="ic" data-i="paw"></span><span class="t"><b>Meu Pet Ideal</b><small>Versão 1.0, protótipo</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AJUDA -->
+    <section data-view="ajuda" class="hidden">
+      <div class="hero band help">
+        <div class="wrap" style="display:block">
+          <h1>Central de ajuda</h1>
+          <p>Fale direto com quem cuida dos filhotes. A gente responde pelo WhatsApp.</p>
+        </div>
+      </div>
+      <div class="band" style="padding-top:24px">
+        <div class="wrap page">
+          <div class="people" id="people"></div>
+          <form class="card" id="fMsg" novalidate>
+            <h3>Enviar mensagem</h3>
+            <div class="row2">
+              <div class="field"><label for="mPara">Para</label><select id="mPara"></select></div>
+              <div class="field"><label for="mAssunto">Assunto</label><select id="mAssunto"><option>Quero um filhote</option><option>Dúvida sobre uma raça</option><option>Agendar visita ao canil</option><option>Pagamento e reserva</option><option>Entrega do filhote</option><option>Problema com minha conta</option><option>Outro assunto</option></select></div>
+            </div>
+            <div class="field"><label for="mTexto">Mensagem</label><textarea id="mTexto" placeholder="Escreva sua dúvida"></textarea></div>
+            <p class="err" id="mErr" role="alert"></p>
+            <button class="btn wa" type="submit">Preparar mensagem no WhatsApp</button>
+            <div id="mOut" style="margin-top:12px"></div>
+          </form>
+          <div class="card" style="padding:0"><h3 style="padding:20px 16px 4px">Perguntas frequentes</h3><div id="faq"></div></div>
+          <div class="card"><h3>Minhas mensagens</h3><ul class="list" id="mList"></ul></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="band">
+    <div class="wrap">
+      <a class="logo" href="#inicio"><span id="ftLogo"></span>Meu Pet Ideal</a>
+      <div style="display:flex;gap:18px;flex-wrap:wrap"><a href="#filhotes">Filhotes</a><a href="#racas">Raças</a><a href="#ajuda">Ajuda</a><a href="#configuracoes">Configurações</a></div>
+      <p class="small" style="margin:0;opacity:.8;flex-basis:100%">Canil Meu Pet Ideal · Pug, Dachshund, Spitz Alemão e Yorkshire Terrier</p>
+    </div>
+  </footer>
+  <nav class="bottom" aria-label="Navegação" id="navBottom"></nav>
+</div>
+
+<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="box"><h3 id="mdT"></h3><p id="mdP" class="muted"></p><div class="acts"><button class="btn ghost" id="mdNo">Cancelar</button><button class="btn" id="mdYes">Confirmar</button></div></div></div>
+<div id="pupModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pmT" style="position:fixed;inset:0;z-index:80;background:#0008;overflow:auto;padding:16px">
+ <form class="card" id="fPup" novalidate style="max-width:560px;margin:4vh auto">
+  <h3 id="pmT">Publicar filhote</h3>
+  <div class="field"><label for="uFoto">Fotos (até 6; a primeira é a capa)</label><input id="uFoto" type="file" accept="image/*" multiple><div id="uPrev" style="margin-top:6px"></div></div>
+  <div class="row2">
+   <div class="field"><label for="uNome">Nome do filhote</label><input id="uNome"></div>
+   <div class="field"><label for="uRaca">Raça</label><select id="uRaca"></select></div>
+   <div class="field"><label for="uSexo">Sexo</label><select id="uSexo"><option>Macho</option><option>Fêmea</option></select></div>
+   <div class="field"><label for="uCor">Cor</label><input id="uCor"></div>
+   <div class="field"><label for="uNasc">Data de nascimento</label><input id="uNasc" type="date"></div>
+   <div class="field"><label for="uPreco">Valor</label><input id="uPreco" placeholder="Ex.: 3.500 (vazio = consulte)"></div>
+   <div class="field"><label for="uStatus">Situação</label><select id="uStatus"><option>Disponível</option><option>Reservado</option><option>Vendido</option></select></div>
+  </div>
+  <div class="row2">
+   <div><label class="check"><input type="checkbox" id="uRast"> <span>Oferecer rastreador</span></label><div class="field"><label for="uRV">Valor do rastreador (R$)</label><input id="uRV" inputmode="decimal" placeholder="Ex.: 350"></div></div>
+   <div><label class="check"><input type="checkbox" id="uPed"> <span>Oferecer pedigree</span></label><div class="field"><label for="uPV">Valor do pedigree (R$)</label><input id="uPV" inputmode="decimal" placeholder="Ex.: 1.200"></div></div>
+  </div>
+  <div class="field"><label for="uDesc">Descrição</label><textarea id="uDesc" placeholder="Vacinas, temperamento, pais..."></textarea></div>
+  <p class="err" id="uErr" role="alert"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost" type="button" id="uCancel">Cancelar</button><button class="btn" type="submit">Salvar e publicar</button></div>
+ </form>
+</div>
+<div id="pupView" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pvNome">
+ <div class="bar"><div class="wrap"><button class="iconbtn" id="pvBack" aria-label="Voltar"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><b id="pvTop" style="flex:1"></b><span id="pvAdm"></span></div></div>
+ <div class="wrap pv" id="pvBody"></div>
+</div>
+<div id="resModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rsT" style="position:fixed;inset:0;z-index:85;background:#0008;overflow:auto;padding:16px">
+ <div class="card" style="max-width:520px;margin:4vh auto" id="rsBody"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+// ===== Contatos do canil: preencha com os números reais (só dígitos, com 55 + DDD) =====
+const CONTATOS0=[
+  {nome:'Bruno',whats:'',fone:''},
+  {nome:'Irene',whats:'',fone:''},
+  {nome:'Manoel',whats:'',fone:''}
+];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem={};
+const S={get(k,d){try{const v=localStorage.getItem('mpi:'+k);return v==null?(mem[k]??d):JSON.parse(v)}catch(e){return mem[k]??d}},
+  set(k,v){mem[k]=v;try{localStorage.setItem('mpi:'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const CONTATOS=CONTATOS0.map(c=>Object.assign(c,S.get('contatos',[]).find(x=>x.nome===c.nome)));
+// shortcut: admin conferido no navegador (só hash da senha no código), burlável por quem souber mexer; trocar por login de servidor (Firebase Auth) ao hospedar de verdade
+const ADMIN={email:'espaco.pet.kaleb@gmail.com',hash:'c52de0d38ac58199f7d7ba2582c45c181345b4735b85e6c3802a40bbdf4f9944'};
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mpi:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
+const toast=(t)=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)};
+function ask(t,p,yes){$('#mdT').textContent=t;$('#mdP').textContent=p;$('#modal').classList.remove('hidden');$('#mdYes').focus();
+  $('#mdYes').onclick=()=>{$('#modal').classList.add('hidden');yes()};$('#mdNo').onclick=()=>$('#modal').classList.add('hidden')}
+const fmtDate=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+
+// ===== ícones =====
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+paw:'<circle cx="6" cy="10" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="6" r="2"/><circle cx="18" cy="10" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 2-2 1-4 0-4-2z"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+text:'<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',play:'<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',calm:'<path d="M3 12h4l3-6 4 12 3-6h4"/>',
+chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'};
+const ico=(n,c='ico')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+$$('[data-i]').forEach(e=>e.innerHTML=ico(e.dataset.i));
+
+// ===== desenho dos cães =====
+const LOOK={
+ pug:{fur:'#e9c995',ear:'#2d221d',mask:'#2d221d',muz:'#2d221d',earType:'fold',snout:.75,wr:1},
+ salsicha:{fur:'#b8582b',ear:'#7c3416',mask:null,muz:'#d27a47',earType:'long',snout:1.35},
+ spitz:{fur:'#f29a3d',ear:'#e07f22',mask:null,muz:'#ffd7a3',earType:'up',snout:.8,ruff:'#f8b765'},
+ york:{fur:'#c88c4c',ear:'#c88c4c',mask:null,muz:'#e2b27a',earType:'up',snout:.85,cap:'#58636d',bow:'#ff5a36'}};
+function dog(b,bg){const L=LOOK[b];let s='';
+ if(bg)s+=`<circle cx="100" cy="100" r="96" fill="${bg}"/>`;
+ if(L.ruff){for(let i=0;i<14;i++){const a=i/14*Math.PI*2;s+=`<circle cx="${100+Math.cos(a)*62}" cy="${108+Math.sin(a)*58}" r="26" fill="${L.ruff}"/>`}}
+ if(L.earType==='long')s+=`<ellipse cx="46" cy="112" rx="22" ry="44" fill="${L.ear}" transform="rotate(14 46 112)"/><ellipse cx="154" cy="112" rx="22" ry="44" fill="${L.ear}" transform="rotate(-14 154 112)"/>`;
+ if(L.earType==='up')s+=`<path d="M52 82 L58 26 L96 64Z" fill="${L.ear}"/><path d="M148 82 L142 26 L104 64Z" fill="${L.ear}"/><path d="M60 72 L63 42 L84 62Z" fill="#00000022"/><path d="M140 72 L137 42 L116 62Z" fill="#00000022"/>`;
+ // cabeça
+ s+=`<ellipse cx="100" cy="106" rx="60" ry="${b==='salsicha'?54:58}" fill="${L.fur}"/><path d="M48 120a60 58 0 0 0 104 0a70 40 0 0 1-104 0z" fill="#00000014"/>`;
+ if(L.cap)s+=`<path d="M44 96a58 58 0 0 1 112 0q-56-22-112 0z" fill="${L.cap}"/><path d="M84 52q16-10 32 0l-16 10z" fill="${L.bow}"/><circle cx="100" cy="54" r="6" fill="${L.bow}"/><path d="M84 52l-8-8 4 14zM116 52l8-8-4 14z" fill="${L.bow}"/>`;
+ if(L.earType==='fold')s+=`<path d="M46 80q-8-26 22-28l8 20z" fill="${L.ear}"/><path d="M154 80q8-26-22-28l-8 20z" fill="${L.ear}"/>`;
+ if(L.wr)s+=`<path d="M84 72q16-8 32 0M88 82q12-6 24 0" stroke="#a5865a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ // focinho
+ const my=128+(L.snout-1)*14,mrx=30*(b==='pug'?1.2:1),mry=22*L.snout;
+ s+=`<ellipse cx="100" cy="${my}" rx="${mrx}" ry="${mry}" fill="${L.muz}"/>`;
+ // olhos
+ s+=`<circle cx="76" cy="98" r="${b==='pug'?11:9}" fill="#1a110d"/><circle cx="124" cy="98" r="${b==='pug'?11:9}" fill="#1a110d"/><circle cx="79" cy="94" r="3.2" fill="#fff"/><circle cx="127" cy="94" r="3.2" fill="#fff"/>`;
+ // nariz e boca
+ const ny=my-mry*.45;
+ s+=`<ellipse cx="100" cy="${ny}" rx="${b==='salsicha'?13:11}" ry="8" fill="#1a110d"/><ellipse cx="96" cy="${ny-3}" rx="3.5" ry="2" fill="#ffffff66"/>`;
+ s+=`<path d="M100 ${ny+8}v8M100 ${ny+16}q-9 8-16 0M100 ${ny+16}q9 8 16 0" stroke="${b==='pug'?'#000':'#3a1d10'}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ s+=`<path d="M93 ${ny+20}q7 12 14 0z" fill="#ff7d8a"/>`;
+ return `<svg viewBox="0 0 200 200" role="img" aria-label="Ilustração de ${RACAS[b]?.nome||b}">${s}</svg>`}
+const pawSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9" r="2.4"/><circle cx="9.5" cy="4.5" r="2.4"/><circle cx="14.5" cy="4.5" r="2.4"/><circle cx="19" cy="9" r="2.4"/><path d="M6.5 18c0-4 2.6-7 5.5-7s5.5 3 5.5 7c0 2.6-2.6 3.6-5.5 2.4C9.1 21.6 6.5 20.6 6.5 18z"/></svg>';
+
+// ===== raças =====
+const RACAS={
+pug:{nome:'Pug',tb:'Carlino',origem:'China',porte:'Pequeno',peso:'6 a 8 kg',altura:'25 a 33 cm',vida:'12 a 15 anos',
+ resumo:'Criado há mais de 2 mil anos na China como cão de companhia de imperadores, depois virou queridinho da nobreza europeia. Hoje é um dos cães de apartamento mais populares do Brasil.',
+ notas:{energia:2,pelo:5,latido:2,adestra:3,criancas:5,apto:5,escova:2,calor:1},
+ perso:['Muito carinhoso e apegado: gosta de estar sempre perto da família.','Brincalhão e engraçado, mas calmo dentro de casa.','Sociável com visitas, crianças e outros animais.','Pode ser teimoso; aprende rápido quando o prêmio é comida.'],
+ cuidados:['Limpe as dobras do rosto todos os dias com gaze úmida e seque bem.','Escove 1 a 2 vezes por semana: apesar do pelo curto, solta muito pelo.','Passeios curtos de 20 a 30 minutos, nos horários frescos do dia.','Use peitoral, não coleira no pescoço, para não apertar a respiração.'],
+ saude:['Raça braquicefálica (focinho curto): sente muito calor e cansa rápido. Nunca deixe no sol ou no carro fechado.','Olhos grandes e expostos: atenção a arranhões e úlceras de córnea.','Tendência a engordar: controle as porções e os petiscos.','Pode ter problemas de pele nas dobras e de coluna; faça check-ups anuais.'],
+ alim:'Ração premium para raças pequenas, dividida em 2 ou 3 refeições. Pratos rasos ajudam a comer com o focinho curto.',
+ ideal:'Quem mora em apartamento, tem crianças ou idosos em casa e quer um companheiro tranquilo e grudado.',
+ curio:['O nome “pug” vem de uma palavra antiga em inglês para “sapeca”, “travesso”.','O rabo enrolado em caracol duplo é muito valorizado na raça.']},
+salsicha:{nome:'Dachshund',tb:'Salsicha, Teckel',origem:'Alemanha',porte:'Pequeno a médio',peso:'Mini até 5 kg, padrão 7 a 14 kg',altura:'20 a 27 cm',vida:'12 a 16 anos',
+ resumo:'Desenvolvido na Alemanha para caçar texugos dentro das tocas: daí o corpo comprido e as patas curtas. Existe em pelo curto, longo e duro, e em tamanho mini e padrão.',
+ notas:{energia:3,pelo:3,latido:5,adestra:2,criancas:3,apto:4,escova:2,calor:3},
+ perso:['Corajoso, curioso e cheio de personalidade.','Leal e protetor com a família; desconfiado com estranhos.','Late bastante: é um ótimo alarme.','Independente e teimoso: precisa de treino com paciência e petiscos.'],
+ cuidados:['Evite que pule do sofá ou da cama e que suba escadas: use rampas.','Ao pegar no colo, apoie o peito e o traseiro ao mesmo tempo, com a coluna reta.','Passeios diários de 30 a 45 minutos e brincadeiras de farejar.','Pelo curto: escova semanal. Pelo longo: 2 a 3 vezes por semana.'],
+ saude:['Doença do disco (hérnia de coluna) é o principal risco da raça: peso controlado e sem saltos ajudam muito.','Obesidade piora a coluna: cuidado com petiscos.','Tártaro e problemas dentários: escove os dentes.','Orelhas longas precisam de limpeza para evitar otite.'],
+ alim:'Ração premium para raças pequenas, em porções medidas. Manter o cão magro é a melhor proteção para a coluna.',
+ ideal:'Quem quer um cão esperto, divertido e de personalidade forte, e tem paciência para ensinar.',
+ curio:['“Dachshund” significa “cão de texugo” em alemão.','Foi o primeiro mascote oficial de uma Olimpíada, em Munique 1972.']},
+spitz:{nome:'Spitz Alemão Anão',tb:'Lulu da Pomerânia',origem:'Alemanha (Pomerânia)',porte:'Muito pequeno',peso:'1,8 a 3,5 kg',altura:'18 a 24 cm',vida:'12 a 16 anos',
+ resumo:'Descende de cães de trenó do norte da Europa e foi miniaturizado na região da Pomerânia. A rainha Vitória, da Inglaterra, ajudou a popularizar a versão pequena.',
+ notas:{energia:4,pelo:4,latido:5,adestra:4,criancas:3,apto:5,escova:5,calor:2},
+ perso:['Alegre, extrovertido e muito alerta.','Inteligente: aprende truques com facilidade.','Late para avisar qualquer novidade; dá para educar desde filhote.','Gosta de atenção e de ser o centro da casa.'],
+ cuidados:['Escove 2 a 3 vezes por semana até a pele, mais na troca de pelo.','Não tose rente à pele: a pelagem dupla protege do calor e do frio.','Use peitoral: a traqueia é delicada.','Cuidado com quedas do colo e do sofá: os ossos são finos.'],
+ saude:['Luxação de patela (joelho que sai do lugar) é comum em raças toy.','Colapso de traqueia: evite coleira de pescoço.','Dentes pequenos e juntos acumulam tártaro: escovação frequente.','Filhotes podem ter hipoglicemia: não deixe muitas horas sem comer.','Pode ter alopecia X (queda de pelo no corpo).'],
+ alim:'Ração premium para raças mini, de grão pequeno, dividida em 3 a 4 refeições no filhote.',
+ ideal:'Quem mora em apartamento, tem tempo para cuidar da pelagem e quer um cão esperto e cheio de energia.',
+ curio:['É o mesmo cão que muita gente chama de “Lulu”.','Existe em várias cores: laranja, creme, preto, branco, chocolate e outras.']},
+york:{nome:'Yorkshire Terrier',tb:'York, Yorkie',origem:'Inglaterra',porte:'Muito pequeno',peso:'até 3,2 kg',altura:'20 a 23 cm',vida:'13 a 16 anos',
+ resumo:'Surgiu no condado de Yorkshire, na Inglaterra do século 19, para caçar ratos em fábricas e minas. Virou cão de colo da elite, mas guarda o coração valente de terrier.',
+ notas:{energia:4,pelo:1,latido:4,adestra:3,criancas:3,apto:5,escova:5,calor:3},
+ perso:['Corajoso e confiante: não sabe que é pequeno.','Muito afetuoso e apegado ao dono.','Alerta e curioso; late para avisar.','Esperto, mas às vezes mandão: precisa de limites desde cedo.'],
+ cuidados:['Pelo parecido com cabelo humano: escove todos os dias se for longo.','Tosa higiênica ou “tosa bebê” a cada 4 a 8 semanas facilita a rotina.','Prenda a franja ou corte para não irritar os olhos.','Passeios diários curtos e brincadeiras dentro de casa.'],
+ saude:['Luxação de patela é comum.','Colapso de traqueia: use peitoral.','Problemas dentários e dentes de leite que não caem: acompanhe com o veterinário.','Filhotes podem ter hipoglicemia: refeições frequentes.'],
+ alim:'Ração premium para raças mini, de grão pequeno, em 3 a 4 refeições no filhote e 2 no adulto.',
+ ideal:'Quem quer um cão pequeno, cheio de atitude e que solta pouco pelo pela casa.',
+ curio:['Solta pouco pelo, por isso costuma incomodar menos quem tem alergia leve, mas nenhum cão é 100% hipoalergênico.','Nasce preto e castanho e vai ficando azul-aço e dourado com o tempo.']}};
+const RACAS0=JSON.parse(JSON.stringify(RACAS));
+for(const[k,v]of Object.entries(S.get('racas',{})))if(RACAS[k])Object.assign(RACAS[k],v);
+const NOTAS=[['energia','Energia'],['pelo','Queda de pelo'],['latido','Latidos'],['adestra','Facilidade de adestrar'],['criancas','Bom com crianças'],['apto','Bom para apartamento'],['escova','Cuidados com o pelo'],['calor','Tolerância ao calor']];
+const BG={pug:'#ffe0a8',salsicha:'#ffc9b2',spitz:'#ffe7c2',york:'#d9e2ea'};
+
+// ===== filhotes de exemplo =====
+const hoje=new Date();const nasc=d=>{const x=new Date(hoje);x.setDate(x.getDate()-d);return x.getTime()};
+const PUPS0=[
+ {id:'p1',nome:'Thor',raca:'pug',sexo:'Macho',cor:'Abricó com máscara preta',nasc:nasc(58),status:'Disponível'},
+ {id:'p2',nome:'Mel',raca:'pug',sexo:'Fêmea',cor:'Abricó',nasc:nasc(58),status:'Reservado'},
+ {id:'p3',nome:'Pipoca',raca:'salsicha',sexo:'Fêmea',cor:'Vermelho, pelo curto',nasc:nasc(66),status:'Disponível'},
+ {id:'p4',nome:'Fred',raca:'salsicha',sexo:'Macho',cor:'Preto e fogo',nasc:nasc(66),status:'Disponível'},
+ {id:'p5',nome:'Bolinha',raca:'spitz',sexo:'Macho',cor:'Laranja',nasc:nasc(52),status:'Disponível'},
+ {id:'p6',nome:'Luna',raca:'spitz',sexo:'Fêmea',cor:'Creme',nasc:nasc(52),status:'Disponível'},
+ {id:'p7',nome:'Bento',raca:'york',sexo:'Macho',cor:'Preto e dourado',nasc:nasc(61),status:'Disponível'},
+ {id:'p8',nome:'Nina',raca:'york',sexo:'Fêmea',cor:'Preto e dourado',nasc:nasc(61),status:'Disponível'}];
+const PUPS=S.get('pups',null)||PUPS0;
+const fotos=p=>p.fotos||(p.foto?[p.foto]:[]);
+const EXTRAS=Object.assign({rast:{nome:'Rastreador',valor:'',desc:'Coleira com rastreador para acompanhar onde o filhote está pelo celular.'},ped:{nome:'Pedigree',valor:'',desc:'Certificado de registro que comprova a linhagem e a pureza da raça.'}},S.get('extras',{}));
+const PIX=Object.assign({valor:'300',chave:'',link:'',texto:'Para reservar seu filhote, pedimos um valor de entrada. Assim que o canil confirmar o pagamento, o filhote fica reservado no seu nome. O restante do valor e a entrega são combinados com o Bruno, a Irene ou o Manoel.'},S.get('pix',{}));
+const num=v=>{const t=String(v||'').replace(/[^\d,]/g,'').replace(',','.');return t?+t:NaN};
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const precoTxt=v=>isNaN(num(v))?'Consulte o canil':brl(num(v));
+const extrasDe=p=>['rast','ped'].filter(k=>p[k]!==false);let TXT=S.get('textos',{});
+const savePups=()=>S.set('pups',PUPS)||toast('Sem espaço para salvar. Use fotos menores.');
+const idade=t=>{const s=Math.floor((Date.now()-t)/6048e5);return s+' semanas'};
+
+// ===== estado =====
+let prefs=Object.assign({theme:'sistema',font:'m',splash:true,calm:false,whats:true,mail:false},S.get('prefs',{}));
+let users=S.get('users',{});let me=null;let filtro='todos';let raca='pug';let cmp='energia';let respostas={};
+const saveUsers=()=>S.set('users',users);
+const saveMe=()=>{users[me.email]=me;saveUsers()};
+const first=()=>(me?.apelido||me?.nome||'').split(' ')[0];
+
+function applyPrefs(){const r=document.documentElement;
+ if(prefs.theme==='sistema')r.removeAttribute('data-theme');else r.dataset.theme=prefs.theme==='escuro'?'dark':'light';
+ r.style.fontSize={p:'92%',m:'100%',g:'112%'}[prefs.font];r.classList.toggle('calm',!!prefs.calm);
+ $$('#segTheme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===prefs.theme));
+ $$('#segFont button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===prefs.font));
+ $('#swSplash').checked=prefs.splash;$('#swCalm').checked=prefs.calm;
+ const dark=isDark();$('#themeBtn').innerHTML=ico(dark?'sun':'moon');S.set('prefs',prefs)}
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+
+// ===== abertura =====
+function splash(done){const sp=$('#splash');
+ if(!prefs.splash){sp.remove();done();return}
+ $('#splashDog').innerHTML=dog('pug','#ffffff33').replace('<svg','<svg class="dog"');
+ $('#splashName').innerHTML=[...'Meu Pet Ideal'].map((c,i)=>`<span style="animation-delay:${.35+i*.05}s">${c===' '?'&nbsp;':c}</span>`).join('');
+ $('#splashPaws').innerHTML=[0,1,2,3,4].map(i=>pawSvg.replace('<svg',`<svg style="animation-delay:${1.1+i*.15}s;transform:rotate(${i%2?10:-10}deg)"`)).join('');
+ const calm=prefs.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(()=>{sp.classList.add('out');done();setTimeout(()=>sp.remove(),700)},calm?600:2300)}
+
+// ===== entrada =====
+function authArt(){const l=dog('pug','#ffffff');$('#authLogo').innerHTML=l.replace('<svg','<svg width="38" height="38"');
+ $('#authDogs').innerHTML=Object.keys(RACAS).map(k=>dog(k,'#ffffff2e')).join('')}
+function setTab(cad){$('#tabCad').setAttribute('aria-selected',cad);$('#tabLog').setAttribute('aria-selected',!cad);$('#fCad').classList.toggle('hidden',!cad);$('#fLog').classList.toggle('hidden',cad)}
+$('#tabCad').onclick=()=>setTab(true);$('#tabLog').onclick=()=>setTab(false);
+const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const digits=s=>s.replace(/\D/g,'');
+$('#fCad').onsubmit=async e=>{e.preventDefault();const err=$('#cErr');
+ const nome=$('#cNome').value.trim(),email=$('#cEmail').value.trim().toLowerCase(),whats=$('#cWhats').value.trim(),senha=$('#cSenha').value;
+ if(nome.length<3)return err.textContent='Digite seu nome completo.';
+ if(!okMail(email))return err.textContent='Digite um e-mail válido.';
+ if(digits(whats).length<10)return err.textContent='Digite seu WhatsApp com DDD.';
+ if(senha.length<6)return err.textContent='A senha precisa ter pelo menos 6 caracteres.';
+ if(senha!==$('#cSenha2').value)return err.textContent='As senhas não são iguais.';
+ if(!$('#cTermos').checked)return err.textContent='Aceite os termos para continuar.';
+ if(email===ADMIN.email)return err.textContent='Este e-mail é da administração. Use a aba Entrar.';
+ if(users[email])return err.textContent='Já existe uma conta com esse e-mail. Use a aba Entrar.';
+ err.textContent='';
+ users[email]={nome,email,whats,cidade:$('#cCidade').value.trim(),senha:await hash(senha),criado:Date.now(),escolhas:[],favs:[],msgs:[],apelido:'',nasc:'',raca:'',contato:'WhatsApp',casa:'',foto:''};
+ saveUsers();login(email);toast('Conta criada! Bem-vindo, '+nome.split(' ')[0])};
+$('#fLog').onsubmit=async e=>{e.preventDefault();const email=$('#lEmail').value.trim().toLowerCase();
+ if(email===ADMIN.email){if(await hash($('#lSenha').value)!==ADMIN.hash)return $('#lErr').textContent='E-mail ou senha incorretos.';
+  users[email]=Object.assign({nome:'Administração Meu Pet Ideal',email,whats:'',cidade:'',criado:Date.now(),escolhas:[],favs:[],msgs:[],contato:'WhatsApp'},users[email],{admin:true,senha:ADMIN.hash});saveUsers()}
+ const u=users[email];
+ if(!u||u.senha!==await hash($('#lSenha').value))return $('#lErr').textContent='E-mail ou senha incorretos.';
+ $('#lErr').textContent='';login(email)};
+function login(email){me=users[email];S.set('sessao',email);$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');renderAll();route()}
+function logout(){S.set('sessao',null);me=null;$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');setTab(false);$('#fLog').reset();scrollTo(0,0)}
+
+// ===== navegação =====
+const NAV=[['inicio','Início','home'],['racas','Raças','paw'],['ajuda','Ajuda','help'],['perfil','Perfil','user'],['configuracoes','Ajustes','gear']];
+$('#navMain').innerHTML=NAV.map(([h,t,i])=>`<a href="#${h}" data-h="${h}">${ico(i)}${h==='configuracoes'?'Configurações':t}</a>`).join('');
+$('#navBottom').innerHTML=NAV.map(([h,t,i])=>`<a href="#${h}" data-h="${h}">${ico(i)}${t}</a>`).join('');
+function route(){if(!me)return;let h=location.hash.slice(1)||'inicio';
+ const sub={filhotes:'inicio',teste:'racas',saiba:'racas',senha:'perfil'};const v=sub[h]||(['inicio','racas','perfil','configuracoes','ajuda'].includes(h)?h:'inicio');
+ $$('[data-view]').forEach(s=>s.classList.toggle('hidden',s.dataset.view!==v));
+ const cur=v;
+ $$('nav a').forEach(a=>a.dataset.h===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const t=sub[h]?document.getElementById(h):null;if(t)t.scrollIntoView();else scrollTo(0,0)}
+addEventListener('hashchange',()=>{route();if(me)renderAdmin()});
+$('#themeBtn').onclick=()=>{prefs.theme=isDark()?'claro':'escuro';applyPrefs()};
+
+// ===== início =====
+function renderHero(){$('#hello').textContent='Olá, '+first()+'!';
+ $('#heroPack').innerHTML=Object.keys(RACAS).map(k=>`<figure>${dog(k,'#ffffff2e')}<figcaption>${esc(k==='salsicha'?'Salsicha':k==='spitz'?'Spitz':k==='york'?'Yorkshire':'Pug')}</figcaption></figure>`).join('')}
+function renderFilter(){const ops=[['todos','Todos'],['pug','Pug'],['salsicha','Salsicha'],['spitz','Spitz'],['york','Yorkshire'],['favs','Favoritos']];
+ $('#pupFilter').innerHTML=ops.map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${filtro===k}">${t}</button>`).join('')}
+$('#pupFilter').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;renderFilter();renderPups()};
+function renderPups(){const list=PUPS.filter(p=>filtro==='todos'||p.raca===filtro||(filtro==='favs'&&me.favs.includes(p.id)));
+ $('#pupGrid').innerHTML=list.length?list.map(p=>{const fav=me.favs.includes(p.id),ch=me.escolhas.some(x=>x.id===p.id),res=p.status!=='Disponível',f=fotos(p);
+  return `<article class="pup"><div class="pic" data-open="${p.id}">${f.length?`<img src="${esc(f[0])}" alt="Foto de ${esc(p.nome)}">`:dog(p.raca)}${ch?'<span class="chosen">Escolhido</span>':''}<span class="tag${res?' res':''}">${esc(p.status)}</span><button class="iconbtn fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav?'Remover dos':'Salvar nos'} favoritos: ${esc(p.nome)}">${ico('heart')}</button></div>
+  <div class="body"><h3 style="margin:0">${esc(p.nome)}</h3><p class="muted" style="margin:0 0 6px">${RACAS[p.raca].nome} · ${p.sexo}</p>
+  <dl><dt>Idade</dt><dd>${idade(p.nasc)}</dd><dt>Cor</dt><dd>${esc(p.cor)}</dd><dt>Valor</dt><dd>${precoTxt(p.preco)}</dd></dl>
+  <button class="btn" data-open="${p.id}">Ver detalhes${f.length>1?' e '+f.length+' fotos':''}</button>${me.admin?`<div class="admrow"><button class="btn ghost sm" data-edit="${p.id}">Editar</button><button class="btn ghost sm" data-del="${p.id}">Excluir</button></div>`:''}</div></article>`}).join(''):'<p class="muted">Nenhum filhote aqui ainda. Toque no coração de um filhote para salvar nos favoritos.</p>'}
+$('#pupGrid').onclick=e=>{const f=e.target.closest('[data-fav]'),o=e.target.closest('[data-open]'),p=null,ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+ if(o&&!f)return openView(o.dataset.open);
+ if(ed)openPup(PUPS.find(x=>x.id===ed.dataset.edit));
+ if(dl){const pp=PUPS.find(x=>x.id===dl.dataset.del);delPup(pp)}
+ if(f){const id=f.dataset.fav;me.favs=me.favs.includes(id)?me.favs.filter(x=>x!==id):[...me.favs,id];saveMe();renderPups();renderPerfil()}
+ if(p&&!p.disabled){const id=p.dataset.pick,pup=PUPS.find(x=>x.id===id);
+  if(me.escolhas.some(x=>x.id===id)){me.escolhas=me.escolhas.filter(x=>x.id!==id);toast('Escolha desfeita')}
+  else{me.escolhas.push({id,em:Date.now()});toast(pup.nome+' foi para o seu perfil. Avise o canil por lá!')}
+  saveMe();renderPups();renderPerfil()}};
+
+// ===== raças =====
+function breedTabs(){$('#breedTabs').innerHTML=Object.entries(RACAS).map(([k,r])=>`<button class="chip" role="tab" data-r="${k}">${esc(r.nome)}${k==='salsicha'?' (Salsicha)':k==='spitz'?' (Lulu)':''}</button>`).join('')}breedTabs();
+$('#breedTabs').onclick=e=>{const b=e.target.closest('[data-r]');if(b){raca=b.dataset.r;renderBreed()}};
+const li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+function renderBreed(){const r=RACAS[raca];
+ $$('#breedTabs .chip').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===raca);b.setAttribute('aria-selected',b.dataset.r===raca)});
+ const r0=r,r1=Object.fromEntries(Object.entries(r0).map(([k,v])=>[k,typeof v==='string'?esc(v):v]));{const r=r1;
+ $('#breedPanel').innerHTML=`<div class="portrait">${dog(raca,BG[raca])}<h3 style="margin-top:8px">${r.nome}</h3><p class="muted" style="margin:0">Também chamado de ${r.tb}</p>
+  <div class="facts"><div><b>${r.porte}</b><span>Porte</span></div><div><b>${r.peso}</b><span>Peso adulto</span></div><div><b>${r.altura}</b><span>Altura</span></div><div><b>${r.vida}</b><span>Expectativa de vida</span></div><div style="grid-column:1/-1"><b>${r.origem}</b><span>Origem</span></div></div></div>
+  <div class="info"><p style="font-size:18px">${r.resumo}</p>
+  <div class="rate">${NOTAS.map(([k,t])=>`<span>${t}</span><div class="bar" role="img" aria-label="${t}: ${r.notas[k]} de 5"><i style="width:${r.notas[k]*20}%"></i></div>`).join('')}</div>
+  <h4>Personalidade</h4>${li(r.perso)}<h4>Cuidados do dia a dia</h4>${li(r.cuidados)}<h4>Saúde: fique de olho</h4>${li(r.saude)}
+  <h4>Alimentação</h4><p>${r.alim}</p><h4>Ideal para</h4><p>${r.ideal}</p><h4>Curiosidades</h4>${li(r.curio)}
+  <a class="btn" style="margin-top:12px" href="#filhotes" data-go="${raca}">Ver filhotes de ${r.nome}</a></div>`}}
+$('#breedPanel').onclick=e=>{const g=e.target.closest('[data-go]');if(g){filtro=g.dataset.go;renderFilter();renderPups()}};
+$('#cmpTabs').innerHTML=NOTAS.map(([k,t])=>`<button class="chip" data-c="${k}">${t}</button>`).join('');
+$('#cmpTabs').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cmp=b.dataset.c;renderCmp()}};
+function renderCmp(){$$('#cmpTabs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cmp));
+ const max=Math.max(...Object.values(RACAS).map(r=>r.notas[cmp]));
+ $('#cmpBars').innerHTML=Object.values(RACAS).map(r=>`<div class="cmp"><span><b>${esc(r.nome.replace(' Alemão Anão',''))}</b></span><div class="bar"><i class="${r.notas[cmp]===max?'top':''}" style="width:${r.notas[cmp]*20}%"></i></div><b>${r.notas[cmp]}/5</b></div>`).join('')}
+const QUIZ=[
+ {q:'Onde você mora?',o:[['Apartamento',{pug:2,spitz:2,york:2,salsicha:1}],['Casa com quintal',{salsicha:2,pug:1,spitz:1,york:1}]]},
+ {q:'Quanto tempo você tem para escovar o pelo?',o:[['Pouco',{pug:2,salsicha:2}],['Gosto de cuidar todo dia',{spitz:2,york:2}]]},
+ {q:'Alguém em casa se incomoda com pelos?',o:[['Sim',{york:3,salsicha:1}],['Não',{pug:1,spitz:1}]]},
+ {q:'Como é o seu ritmo?',o:[['Mais caseiro',{pug:3}],['Ativo, adoro brincar',{spitz:2,york:2,salsicha:2}]]},
+ {q:'Tem crianças pequenas em casa?',o:[['Sim',{pug:3,salsicha:1}],['Não',{spitz:1,york:1,salsicha:1}]]},
+ {q:'Latidos te incomodam?',o:[['Sim, prefiro silêncio',{pug:3}],['Não ligo',{salsicha:1,spitz:1,york:1}]]},
+ {q:'Sua casa é muito quente, sem ar-condicionado?',o:[['Sim',{york:2,salsicha:2}],['Não',{pug:1,spitz:1}]]}];
+function renderQuiz(){$('#quizQ').innerHTML=QUIZ.map((x,i)=>`<div class="q"><p>${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" aria-pressed="${respostas[i]===j}">${o[0]}</button>`).join('')}</div></div>`).join('');
+ const n=Object.keys(respostas).length;
+ if(n<QUIZ.length){$('#quizRes').textContent=n?`Faltam ${QUIZ.length-n} perguntas.`:'Responda as perguntas para ver o resultado.';return}
+ const pts={pug:0,salsicha:0,spitz:0,york:0};for(const i in respostas)for(const[k,v]of Object.entries(QUIZ[i].o[respostas[i]][1]))pts[k]+=v;
+ const best=Object.entries(pts).sort((a,b)=>b[1]-a[1]);const r=RACAS[best[0][0]];
+ $('#quizRes').innerHTML=`Sua melhor escolha: <b style="font-size:22px">${r.nome}</b>. ${r.ideal} Em segundo lugar ficou o ${RACAS[best[1][0]].nome}.<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn light sm" data-see="${best[0][0]}">Ler sobre o ${r.nome}</button><button class="btn sm" data-save="${best[0][0]}">Salvar como raça preferida</button></div>`}
+$('#quizQ').onclick=e=>{const b=e.target.closest('[data-q]');if(b){respostas[b.dataset.q]=+b.dataset.o;renderQuiz()}};
+$('#quizRes').onclick=e=>{const s=e.target.closest('[data-see]'),v=e.target.closest('[data-save]');
+ if(s){raca=s.dataset.see;renderBreed();$('#saiba').scrollIntoView()}
+ if(v){me.raca=v.dataset.save;saveMe();renderPerfil();toast('Raça preferida salva no seu perfil')}};
+
+// ===== perfil =====
+const avatar=(el)=>{el.innerHTML=me.foto?`<img src="${esc(me.foto)}" alt="">`:esc((me.nome||'?')[0].toUpperCase())};
+$('#eRaca').innerHTML+=Object.entries(RACAS).map(([k,r])=>`<option value="${k}">${r.nome}</option>`).join('');
+const waLink=(num,txt)=>num?`https://wa.me/${num}?text=${encodeURIComponent(txt)}`:'';
+function pupMsg(p,ex=[]){const ad=ex.map(k=>EXTRAS[k].nome).join(' e ');const t=total(p,ex);
+ return `Olá! Sou ${me.nome}${me.cidade?', de '+me.cidade:''}. Tenho interesse no filhote ${p.nome} (${RACAS[p.raca].nome}, ${p.sexo})${ad?', com '+ad:''}.${t?' Total no site: '+brl(t)+'.':''} Meu WhatsApp: ${me.whats}.`}
+const xVal=(p,k)=>p?.[k+'V']||EXTRAS[k].valor;
+function total(p,ex){const v=num(p.preco);if(isNaN(v))return 0;return ex.reduce((s,k)=>s+(num(xVal(p,k))||0),v)}
+function renderPerfil(){avatar($('#pAv'));avatar($('#hdrAv'));$('#pName').textContent=me.nome;$('#pSince').textContent='Cliente desde '+fmtDate(me.criado)+(me.cidade?' · '+me.cidade:'');
+ const row=(p,extra)=>`<li><span class="mini" style="overflow:hidden">${fotos(p)[0]?`<img src="${esc(fotos(p)[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`:dog(p.raca)}</span><span class="grow"><b>${esc(p.nome)}</b><br><span class="muted small">${RACAS[p.raca].nome} · ${p.sexo} · ${idade(p.nasc)}${extra||''}</span></span>`;
+ $('#pChosen').innerHTML=me.escolhas.length?me.escolhas.map(c=>{const p=PUPS.find(x=>x.id===c.id);if(!p)return'';
+  const links=CONTATOS.map(k=>k.whats?`<a class="btn wa sm" href="${waLink(k.whats,pupMsg(p,c.extras||[]))}" target="_blank" rel="noopener">Avisar ${k.nome}</a>`:'').join('');
+  return row(p,' · escolhido em '+fmtDate(c.em)+(c.pago?' · entrada confirmada':' · aguardando entrada')+((c.extras||[]).length?' · com '+c.extras.map(k=>EXTRAS[k].nome).join(' e '):''))+`${links||'<span class="small muted">O canil verá sua escolha quando os contatos forem cadastrados.</span>'}<button class="btn ghost sm" data-unpick="${p.id}">Remover</button></li>`}).join('')
+  :'<li class="muted">Você ainda não escolheu um filhote. Toque em “Tenho interesse” na página inicial.</li>';
+ $('#pFavs').innerHTML=me.favs.length?me.favs.map(id=>{const p=PUPS.find(x=>x.id===id);return p?row(p)+`<button class="btn ghost sm" data-unfav="${id}">Remover</button></li>`:''}).join(''):'<li class="muted">Nenhum favorito ainda.</li>';
+ for(const[k,id]of[['nome','eNome'],['apelido','eApelido'],['email','eEmail'],['whats','eWhats'],['cidade','eCidade'],['nasc','eNasc'],['raca','eRaca'],['contato','eContato'],['casa','eCasa']])$('#'+id).value=me[k]||(k==='contato'?'WhatsApp':'');
+ $('#setMail').textContent=me.email;renderHero()}
+$('#pChosen').onclick=e=>{const b=e.target.closest('[data-unpick]');if(b){me.escolhas=me.escolhas.filter(x=>x.id!==b.dataset.unpick);saveMe();renderPerfil();renderPups()}};
+$('#pFavs').onclick=e=>{const b=e.target.closest('[data-unfav]');if(b){me.favs=me.favs.filter(x=>x!==b.dataset.unfav);saveMe();renderPerfil();renderPups()}};
+$('#fPerfil').onsubmit=e=>{e.preventDefault();const err=$('#eErr');const email=$('#eEmail').value.trim().toLowerCase(),nome=$('#eNome').value.trim();
+ if(nome.length<3)return err.textContent='Digite seu nome completo.';if(!okMail(email))return err.textContent='Digite um e-mail válido.';
+ if(digits($('#eWhats').value).length<10)return err.textContent='Digite seu WhatsApp com DDD.';
+ if(email!==me.email&&users[email])return err.textContent='Esse e-mail já é usado em outra conta.';err.textContent='';
+ if(email!==me.email){delete users[me.email];S.set('sessao',email)}
+ Object.assign(me,{nome,email,apelido:$('#eApelido').value.trim(),whats:$('#eWhats').value.trim(),cidade:$('#eCidade').value.trim(),nasc:$('#eNasc').value,raca:$('#eRaca').value,contato:$('#eContato').value,casa:$('#eCasa').value.trim()});
+ saveMe();renderPerfil();toast('Perfil atualizado')};
+$('#fSenha').onsubmit=async e=>{e.preventDefault();const err=$('#sErr');
+ if(me.senha!==await hash($('#sAtual').value))return err.textContent='A senha atual está incorreta.';
+ if($('#sNova').value.length<6)return err.textContent='A nova senha precisa ter pelo menos 6 caracteres.';
+ me.senha=await hash($('#sNova').value);saveMe();err.textContent='';e.target.reset();toast('Senha alterada')};
+$('#pFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),z=200,s=Math.min(img.width,img.height);c.width=c.height=z;
+ c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,z,z);me.foto=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);saveMe();renderPerfil();toast('Foto atualizada')};
+ img.onerror=()=>toast('Não foi possível abrir essa imagem');img.src=URL.createObjectURL(f);e.target.value=''};
+$('#pFotoDel').onclick=()=>{me.foto='';saveMe();renderPerfil()};
+$('#pSair').onclick=logout;
+
+// ===== configurações =====
+$('#segTheme').onclick=e=>{const b=e.target.closest('button');if(b){prefs.theme=b.dataset.v;applyPrefs()}};
+$('#segFont').onclick=e=>{const b=e.target.closest('button');if(b){prefs.font=b.dataset.v;applyPrefs()}};
+$('#swSplash').onchange=e=>{prefs.splash=e.target.checked;applyPrefs()};
+$('#swCalm').onchange=e=>{prefs.calm=e.target.checked;applyPrefs()};
+$('#swWhats').onchange=e=>{me.notifWhats=e.target.checked;saveMe();toast('Preferência salva')};
+$('#swMail').onchange=e=>{me.notifMail=e.target.checked;saveMe();toast('Preferência salva')};
+$('#goSenha').onclick=e=>{e.preventDefault();location.hash='senha'};
+$('#setSair').onclick=logout;
+$('#setDel').onclick=()=>ask('Excluir sua conta?','Seu perfil, escolhas, favoritos e mensagens serão apagados deste aparelho. Isso não pode ser desfeito.',()=>{delete users[me.email];saveUsers();logout();toast('Conta excluída')});
+$('#setCopy').onclick=async()=>{const{senha,...d}=me;try{await navigator.clipboard.writeText(JSON.stringify(d,null,2));toast('Dados copiados')}catch(e){toast('Não foi possível copiar neste navegador')}};
+$('#setClearFav').onclick=()=>{me.favs=[];saveMe();renderPups();renderPerfil();toast('Favoritos limpos')};
+
+// ===== ajuda =====
+function renderAjuda(){
+ $('#people').innerHTML=CONTATOS.map(c=>`<div class="person"><span class="av">${c.foto?`<img src="${esc(c.foto)}" alt="Foto de ${esc(c.nome)}">`:esc(c.nome[0])}</span><h3 style="margin:0">${c.nome}</h3>
+  <p style="margin:0">WhatsApp: ${c.whats?esc(c.whats):'número a cadastrar'}<br>Telefone: ${c.fone?esc(c.fone):'número a cadastrar'}</p>
+  <div class="acts">${c.whats?`<a class="btn light sm" href="${waLink(c.whats,'Olá, '+c.nome+'! Sou '+me.nome+'.')}" target="_blank" rel="noopener">${ico('chat')}Chamar no WhatsApp</a>`:`<button class="btn light sm" disabled>${ico('chat')}WhatsApp em breve</button>`}
+  ${c.fone?`<a class="btn ghost sm" style="color:#fff;box-shadow:inset 0 0 0 2px #ffffff88" href="tel:${esc(c.fone)}">${ico('phone')}Ligar</a>`:''}</div></div>`).join('');
+ $('#mPara').innerHTML=CONTATOS.map(c=>`<option>${c.nome}</option>`).join('');
+ $('#mList').innerHTML=me.msgs?.length?me.msgs.slice().reverse().map(m=>`<li><span class="grow"><b>${esc(m.assunto)}</b> · para ${esc(m.para)}<br><span class="small muted">${fmtDate(m.em)}</span><br>${esc(m.texto)}</span></li>`).join(''):'<li class="muted">Nenhuma mensagem ainda.</li>';
+ $('#swWhats').checked=me.notifWhats!==false;$('#swMail').checked=!!me.notifMail}
+$('#fMsg').onsubmit=e=>{e.preventDefault();const texto=$('#mTexto').value.trim();if(texto.length<5)return $('#mErr').textContent='Escreva sua mensagem.';$('#mErr').textContent='';
+ const para=$('#mPara').value,assunto=$('#mAssunto').value,c=CONTATOS.find(x=>x.nome===para);
+ (me.msgs=me.msgs||[]).push({para,assunto,texto,em:Date.now()});saveMe();
+ const full=`Olá, ${para}! Sou ${me.nome} (${me.whats}). Assunto: ${assunto}. ${texto}`;
+ $('#mOut').innerHTML=c.whats?`<a class="btn wa" href="${waLink(c.whats,full)}" target="_blank" rel="noopener">Abrir conversa com ${esc(para)} no WhatsApp</a>`
+  :`<p class="small muted">Mensagem guardada em “Minhas mensagens”. O envio direto para ${esc(para)} será ativado quando o número do WhatsApp for cadastrado.</p>`;
+ e.target.querySelector('#mTexto').value='';renderAjuda()};
+const FAQ0=[['Como escolho meu filhote?','Na página inicial, abra o filhote e toque em “Tenho interesse” que você gostou. Ele aparece no seu perfil e o canil é avisado para combinar os próximos passos com você.'],
+ ['Posso visitar o canil antes de decidir?','Pode. Use “Enviar mensagem” com o assunto “Agendar visita ao canil” e o Bruno, a Irene ou o Manoel combinam o melhor dia.'],
+ ['Os filhotes vão vacinados e vermifugados?','Peça ao canil a carteirinha de cada filhote: ela mostra as vacinas e vermífugos já aplicados e o que falta fazer com o seu veterinário.'],
+ ['Como funcionam reserva e pagamento?','As condições de reserva e as formas de pagamento são combinadas direto com o Bruno, a Irene ou o Manoel.'],
+ ['Vocês entregam em outras cidades?','Fale com o canil pela central de ajuda informando sua cidade para saber as opções.'],
+ ['Esqueci minha senha. E agora?','Fale com o Bruno, a Irene ou o Manoel pelo WhatsApp para recuperar o acesso.'],
+ ['Como deixo o site no modo escuro?','Toque no ícone de sol ou lua no topo, ou vá em Configurações, Aparência, Tema.'],
+ ['Como edito ou apago meus dados?','No Perfil você edita tudo. Em Configurações, Conta, você pode excluir a conta.']];
+let FAQ=S.get('faq',null)||FAQ0;
+const renderFaq=()=>$('#faq').innerHTML=FAQ.map(([q,a])=>`<details class="doc"><summary>${esc(q)}</summary><div style="white-space:pre-line">${esc(a)}</div></details>`).join('');renderFaq();
+
+// ===== início do app =====
+// ===== administração =====
+let editId=null,fotoNova=[];
+$('#uRaca').innerHTML=Object.entries(RACAS).map(([k,r])=>`<option value="${k}">${r.nome}</option>`).join('');
+const dIso=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function openPup(p){editId=p?.id||null;fotoNova=p?fotos(p).slice():[];$('#uRast').checked=p?.rast!==false;$('#uPed').checked=p?.ped!==false;$('#uRV').value=xVal(p,'rast')||'';$('#uPV').value=xVal(p,'ped')||'';$('#pmT').textContent=p?'Editar '+p.nome:'Publicar filhote';
+ $('#uNome').value=p?.nome||'';$('#uRaca').value=p?.raca||'pug';$('#uSexo').value=p?.sexo||'Macho';$('#uCor').value=p?.cor||'';
+ $('#uNasc').value=p?dIso(p.nasc):'';$('#uPreco').value=p?.preco||'';$('#uStatus').value=p?.status||'Disponível';$('#uDesc').value=p?.desc||'';
+ prevFotos();$('#uErr').textContent='';$('#uFoto').value='';
+ $('#pupModal').classList.remove('hidden');$('#uNome').focus()}
+$('#pubBtn').onclick=()=>openPup(null);
+$('#uCancel').onclick=()=>$('#pupModal').classList.add('hidden');
+function prevFotos(){$('#uPrev').innerHTML=fotoNova.map((u,i)=>`<figure><img src="${esc(u)}" alt="Foto ${i+1}"><button type="button" data-rm="${i}" aria-label="Remover foto ${i+1}">×</button></figure>`).join('')}
+$('#uPrev').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){fotoNova.splice(+b.dataset.rm,1);prevFotos()}};
+$('#uFoto').onchange=e=>{for(const f of[...e.target.files]){if(fotoNova.length>=6){toast('Máximo de 6 fotos');break}
+ const img=new Image();img.onload=()=>{if(fotoNova.length>=6)return;const z=Math.min(1,720/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=Math.round(img.width*z);c.height=Math.round(img.height*z);c.getContext('2d').drawImage(img,0,0,c.width,c.height);fotoNova.push(c.toDataURL('image/jpeg',.75));URL.revokeObjectURL(img.src);prevFotos()};
+ img.onerror=()=>toast('Não foi possível abrir uma das imagens');img.src=URL.createObjectURL(f)}e.target.value=''};
+$('#fPup').onsubmit=e=>{e.preventDefault();const nome=$('#uNome').value.trim(),n=$('#uNasc').value;
+ if(!nome)return $('#uErr').textContent='Dê um nome ao filhote.';if(!n)return $('#uErr').textContent='Informe a data de nascimento.';
+ const [y,m,d]=n.split('-').map(Number);
+ const dados={nome,raca:RACAS[$('#uRaca').value]?$('#uRaca').value:'pug',sexo:$('#uSexo').value,cor:$('#uCor').value.trim(),nasc:new Date(y,m-1,d).getTime(),preco:$('#uPreco').value.trim(),status:$('#uStatus').value,desc:$('#uDesc').value.trim(),fotos:fotoNova.slice(),foto:undefined,rast:$('#uRast').checked,ped:$('#uPed').checked,rastV:$('#uRV').value.trim(),pedV:$('#uPV').value.trim()};
+ if(editId)Object.assign(PUPS.find(x=>x.id===editId),dados);else PUPS.unshift({id:'p'+Date.now(),...dados});
+ savePups();$('#pupModal').classList.add('hidden');filtro='todos';renderFilter();renderPups();renderPerfil();toast(editId?'Filhote atualizado':'Filhote publicado');if(!$('#pupView').classList.contains('hidden'))openView(editId)};
+function applyTxt(){if(TXT.titulo)$('#txtTitulo').textContent=TXT.titulo;if(TXT.sub)$('#txtSub').textContent=TXT.sub;if(TXT.termos)$('#txtTermos').textContent=TXT.termos;if(TXT.priv)$('#txtPriv').textContent=TXT.priv}
+function renderAdmin(){$$('.adm').forEach(x=>x.classList.toggle('hidden',!me.admin));$('#sampleNote').classList.toggle('hidden',!PUPS.some(p=>PUPS0.some(q=>q.id===p.id)));
+ if(!me.admin)return;
+ $('#aCont').innerHTML=CONTATOS.map((c,i)=>`<div class="field" style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px"><span class="av" style="width:56px;height:56px">${c.foto?`<img src="${esc(c.foto)}" alt="">`:esc(c.nome[0])}</span><b style="flex:1">${esc(c.nome)}</b><label class="btn ghost sm" for="aP${i}">${c.foto?'Trocar foto':'Colocar foto'}</label><input type="file" accept="image/*" id="aP${i}" data-cf="${i}" class="hidden">${c.foto?`<button type="button" class="btn ghost sm" data-cfdel="${i}">Remover</button>`:''}</div><div class="field"><label for="aW${i}">WhatsApp de ${c.nome}</label><input id="aW${i}" inputmode="numeric" value="${esc(c.whats)}"></div><div class="field"><label for="aF${i}">Telefone de ${c.nome}</label><input id="aF${i}" type="tel" value="${esc(c.fone)}"></div>`).join('');
+ $('#zVal').value=PIX.valor;$('#zChave').value=PIX.chave;$('#zLink').value=PIX.link;$('#zTxt').value=PIX.texto;
+ $('#xRV').value=EXTRAS.rast.valor;$('#xPV').value=EXTRAS.ped.valor;$('#xRD').value=EXTRAS.rast.desc;$('#xPD').value=EXTRAS.ped.desc;
+ $('#qTxt').value=FAQ.map(([q,a])=>q+'\n'+a).join('\n\n');fillRaca();
+ $('#aTit').value=$('#txtTitulo').textContent;$('#aSub').value=$('#txtSub').textContent;$('#aTer').value=$('#txtTermos').textContent;$('#aPri').value=$('#txtPriv').textContent;
+ const cl=Object.values(users).filter(u=>!u.admin);
+ $('#aClientes').innerHTML=cl.length?cl.map(u=>`<li><span class="grow"><b>${esc(u.nome)}</b> · ${esc(u.whats)} · ${esc(u.email)}${u.cidade?' · '+esc(u.cidade):''}<br><span class="small muted">Escolheu: ${u.escolhas.map(c=>esc(PUPS.find(p=>p.id===c.id)?.nome||'filhote excluído')+((c.extras||[]).length?' (com '+c.extras.map(k=>EXTRAS[k].nome).join(' e ')+')':'')+` <button class="btn ghost sm" data-pago="${esc(u.email)}|${c.id}">${c.pago?'Entrada recebida ✓':'Marcar entrada recebida'}</button>`).join(' ')||'nenhum filhote ainda'}</span></span></li>`).join('')
+  :'<li class="muted">Nenhum cliente cadastrado neste aparelho.</li>'}
+$('#aCont').onchange=e=>{const i=e.target.dataset.cf,f=e.target.files?.[0];if(i==null||!f)return;const img=new Image();
+ img.onload=()=>{const c=document.createElement('canvas'),z=200,m=Math.min(img.width,img.height);c.width=c.height=z;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);
+  CONTATOS[i].foto=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);S.set('contatos',CONTATOS)||toast('Sem espaço para salvar a foto');renderAdmin();renderAjuda();toast('Foto de '+CONTATOS[i].nome+' salva')};
+ img.onerror=()=>toast('Não foi possível abrir essa imagem');img.src=URL.createObjectURL(f)};
+$('#aCont').onclick=e=>{const b=e.target.closest('[data-cfdel]');if(b){delete CONTATOS[b.dataset.cfdel].foto;S.set('contatos',CONTATOS);renderAdmin();renderAjuda()}};
+$('#fContatos').onsubmit=e=>{e.preventDefault();CONTATOS.forEach((c,i)=>{c.whats=digits($('#aW'+i).value);c.fone=$('#aF'+i).value.trim()});
+ S.set('contatos',CONTATOS);renderAjuda();renderPerfil();toast('Contatos salvos')};
+$('#fTextos').onsubmit=e=>{e.preventDefault();TXT={titulo:$('#aTit').value.trim(),sub:$('#aSub').value.trim(),termos:$('#aTer').value.trim(),priv:$('#aPri').value.trim()};S.set('textos',TXT);applyTxt();toast('Textos salvos')};
+$('#fPix').onsubmit=e=>{e.preventDefault();const l=$('#zLink').value.trim();if(l&&!/^https:\/\//i.test(l))return $('#zErr').textContent='O link precisa começar com https://';$('#zErr').textContent='';
+ Object.assign(PIX,{valor:$('#zVal').value.trim(),chave:$('#zChave').value.trim(),link:l,texto:$('#zTxt').value.trim()||PIX.texto});S.set('pix',PIX);toast('Reserva salva')};
+$('#aClientes').onclick=e=>{const b=e.target.closest('[data-pago]');if(!b)return;const[em,id]=b.dataset.pago.split('|'),c=users[em]?.escolhas.find(x=>x.id===id);if(!c)return;
+ c.pago=!c.pago;saveUsers();if(me.email===em)me=users[em];renderAdmin();toast(c.pago?'Entrada marcada como recebida':'Marcação desfeita')};
+$('#fExtras').onsubmit=e=>{e.preventDefault();EXTRAS.rast.valor=$('#xRV').value.trim();EXTRAS.ped.valor=$('#xPV').value.trim();EXTRAS.rast.desc=$('#xRD').value.trim();EXTRAS.ped.desc=$('#xPD').value.trim();
+ S.set('extras',EXTRAS);renderPerfil();toast('Adicionais salvos')};
+$('#fFaq').onsubmit=e=>{e.preventDefault();FAQ=$('#qTxt').value.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const[q,...a]=b.split('\n');return[q.trim(),a.join('\n').trim()]});S.set('faq',FAQ);renderFaq();toast('Perguntas salvas')};
+const RF=[['nome','Nome'],['tb','Também chamado de'],['origem','Origem'],['porte','Porte'],['peso','Peso adulto'],['altura','Altura'],['vida','Expectativa de vida'],['resumo','Resumo'],['alim','Alimentação'],['ideal','Ideal para']];
+const RL=[['perso','Personalidade'],['cuidados','Cuidados do dia a dia'],['saude','Saúde: fique de olho'],['curio','Curiosidades']];
+$('#rSel').innerHTML=Object.entries(RACAS).map(([k,r])=>`<option value="${k}">${esc(r.nome)}</option>`).join('');
+function fillRaca(){const r=RACAS[$('#rSel').value];
+ $('#rFields').innerHTML=RF.map(([k,t])=>`<div class="field"${['resumo','alim','ideal'].includes(k)?' style="grid-column:1/-1"':''}><label for="rf_${k}">${t}</label>${['resumo','alim','ideal'].includes(k)?`<textarea id="rf_${k}">${esc(r[k])}</textarea>`:`<input id="rf_${k}" value="${esc(r[k])}">`}</div>`).join('');
+ $('#rLists').innerHTML=RL.map(([k,t])=>`<div class="field"><label for="rl_${k}">${t}</label><textarea id="rl_${k}" style="min-height:130px">${esc(r[k].join('\n'))}</textarea></div>`).join('');
+ $('#rNotas').innerHTML=NOTAS.map(([k,t])=>`<div class="field"><label for="rn_${k}">${t}</label><select id="rn_${k}">${[1,2,3,4,5].map(n=>`<option${r.notas[k]===n?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
+$('#rSel').onchange=fillRaca;
+const saveRacas=()=>{const o={};for(const k in RACAS)o[k]=RACAS[k];S.set('racas',o);breedTabs();renderBreed();renderCmp();renderQuiz();renderPups()};
+$('#fRaca').onsubmit=e=>{e.preventDefault();const r=RACAS[$('#rSel').value];
+ for(const[k]of RF)r[k]=$('#rf_'+k).value.trim()||r[k];for(const[k]of RL)r[k]=$('#rl_'+k).value.split('\n').map(x=>x.trim()).filter(Boolean);
+ for(const[k]of NOTAS)r.notas[k]=+$('#rn_'+k).value;saveRacas();toast('Raça atualizada')};
+$('#rReset').onclick=()=>{const k=$('#rSel').value;ask('Voltar ao texto original?','As mudanças nesta raça serão perdidas.',()=>{RACAS[k]=JSON.parse(JSON.stringify(RACAS0[k]));saveRacas();fillRaca();toast('Texto original restaurado')})};
+// ===== página do filhote =====
+let viewId=null;
+function delPup(pp){ask('Excluir '+pp.nome+'?','A publicação sai do site. Isso não pode ser desfeito.',()=>{PUPS.splice(PUPS.indexOf(pp),1);savePups();$('#pupView').classList.add('hidden');renderPups();renderPerfil();toast('Publicação excluída')})}
+function openView(id){const p=PUPS.find(x=>x.id===id);if(!p)return;viewId=id;const f=fotos(p),ch=me.escolhas.find(x=>x.id===id),res=p.status!=='Disponível',ex=extrasDe(p);
+ $('#pvTop').textContent=p.nome;
+ $('#pvAdm').innerHTML=me.admin?`<button class="btn ghost sm" data-ved>Editar</button> <button class="btn ghost sm" data-vdel>Excluir</button>`:'';
+ const facts=[['Raça',RACAS[p.raca].nome],['Sexo',p.sexo],['Idade',idade(p.nasc)],['Nascimento',fmtDate(p.nasc)],['Cor',p.cor||'—'],['Situação',p.status]];
+ $('#pvBody').innerHTML=`<div><div class="gal" id="pvGal" tabindex="0" aria-label="Fotos">${f.length?f.map((u,i)=>`<div><img src="${esc(u)}" alt="Foto ${i+1} de ${esc(p.nome)}"></div>`).join(''):`<div>${dog(p.raca,BG[p.raca])}</div>`}</div>
+  ${f.length>1?`<div class="galnav"><button class="iconbtn" data-g="-1" aria-label="Foto anterior"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="thumbs">${f.map((u,i)=>`<button data-t="${i}" aria-current="${i===0}" aria-label="Ver foto ${i+1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div><button class="iconbtn" data-g="1" aria-label="Próxima foto"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>`:''}</div>
+  <div><h1 id="pvNome" style="margin-bottom:4px">${esc(p.nome)}</h1><p class="muted">${esc(RACAS[p.raca].nome)} · ${esc(p.sexo)} · ${idade(p.nasc)}</p>
+  <p style="font:600 30px/1 Fredoka,sans-serif;margin:10px 0 16px">${precoTxt(p.preco)}</p>
+  <div class="facts" style="margin-bottom:18px">${facts.map(([t,v])=>`<div><b>${esc(v)}</b><span>${t}</span></div>`).join('')}</div>
+  <h3>Sobre ${esc(p.nome)}</h3><p style="white-space:pre-line">${p.desc?esc(p.desc):'O canil ainda não escreveu a descrição deste filhote.'}</p>
+  ${ex.length?`<h3 style="margin-top:20px">Adicionais opcionais</h3>${ex.map(k=>`<label class="extra"><input type="checkbox" data-x="${k}" ${(ch?.extras||[]).includes(k)?'checked':''} ${ch?'disabled':''}><span class="grow"><b>${esc(EXTRAS[k].nome)}</b><br><span class="small muted">${esc(EXTRAS[k].desc)}</span></span><b class="v">${isNaN(num(xVal(p,k)))?'Consulte':'+ '+brl(num(xVal(p,k)))}</b></label>`).join('')}`:''}
+  <div class="total"><span>Total</span><span id="pvTot"></span></div>
+  <button class="btn${ch?' done':''}" style="width:100%" id="pvPick" ${res&&!ch?'disabled':''}>${ch?'Escolhido · desfazer':res?esc(p.status):'Tenho interesse'}</button>
+  <div id="pvWa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div></div>`;
+ $('#pupView').classList.remove('hidden');$('#pupView').scrollTop=0;pvTotal();$('#pvBack').focus()}
+const pvSel=()=>$$('#pvBody [data-x]:checked').map(x=>x.dataset.x);
+function pvTotal(){const p=PUPS.find(x=>x.id===viewId),ex=pvSel(),t=total(p,ex),ch=me.escolhas.some(x=>x.id===viewId);
+ $('#pvTot').textContent=t?brl(t):'Consulte o canil';
+ $('#pvWa').innerHTML=ch?CONTATOS.map(k=>k.whats?`<a class="btn wa sm" href="${waLink(k.whats,pupMsg(p,ex))}" target="_blank" rel="noopener">Avisar ${esc(k.nome)} no WhatsApp</a>`:'').join(''):''}
+$('#pvBody').onchange=e=>{if(e.target.dataset.x)pvTotal()};
+$('#pvBody').onclick=e=>{const g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]'),gal=$('#pvGal');
+ if(g||t){const i=t?+t.dataset.t:Math.round(gal.scrollLeft/gal.clientWidth)+ +g.dataset.g;gal.children[Math.max(0,Math.min(i,gal.children.length-1))]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})}
+ if(e.target.closest('#pvPick')){const p=PUPS.find(x=>x.id===viewId);
+  if(me.escolhas.some(x=>x.id===viewId)){me.escolhas=me.escolhas.filter(x=>x.id!==viewId);toast('Escolha desfeita')}
+  else return openRes(p,pvSel());
+  saveMe();renderPups();renderPerfil();openView(viewId)}};
+function openRes(p,ex){const v=num(PIX.valor),link=/^https:\/\//i.test(PIX.link)?PIX.link:'';
+ const msg=`${pupMsg(p,ex)} Fiz o Pix da entrada${isNaN(v)?'':' de '+brl(v)} para reservar e vou enviar o comprovante.`;
+ $('#rsBody').innerHTML=`<h3 id="rsT">Reservar ${esc(p.nome)}</h3><p style="white-space:pre-line">${esc(PIX.texto)}</p>
+  <div class="facts" style="margin:14px 0"><div><b>${isNaN(v)?'A combinar':brl(v)}</b><span>Valor da entrada</span></div><div><b>${total(p,ex)?brl(total(p,ex)):'Consulte'}</b><span>Total do filhote</span></div></div>
+  ${PIX.chave?`<div class="field"><label for="rsKey">Chave Pix</label><div style="display:flex;gap:8px"><input id="rsKey" readonly value="${esc(PIX.chave)}"><button class="btn ghost sm" type="button" id="rsCopy">Copiar</button></div></div>`:''}
+  ${link?`<a class="btn" style="width:100%;margin-bottom:10px" href="${esc(link)}" target="_blank" rel="noopener">Abrir link do Pix</a>`:''}
+  ${!PIX.chave&&!link?'<p class="small muted">O canil ainda vai cadastrar o Pix. Confirme o interesse e combine o pagamento pelo WhatsApp.</p>':''}
+  <p class="small muted">Depois de pagar, envie o comprovante para o canil pelo WhatsApp. A reserva vale quando o canil confirmar o pagamento.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${CONTATOS.map(k=>k.whats?`<a class="btn wa sm" href="${waLink(k.whats,msg)}" target="_blank" rel="noopener">Enviar comprovante para ${esc(k.nome)}</a>`:'').join('')}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost" type="button" id="rsNo">Agora não</button><button class="btn" type="button" id="rsYes">Confirmar interesse</button></div>`;
+ $('#resModal').classList.remove('hidden');$('#rsYes').focus();
+ $('#rsNo').onclick=()=>$('#resModal').classList.add('hidden');
+ const cp=$('#rsCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PIX.chave);toast('Chave Pix copiada')}catch(e){$('#rsKey').select();toast('Selecione e copie a chave')}};
+ $('#rsYes').onclick=()=>{me.escolhas.push({id:p.id,em:Date.now(),extras:ex,pago:false});saveMe();$('#resModal').classList.add('hidden');renderPups();renderPerfil();openView(p.id);toast(p.nome+' foi para o seu perfil! Aguardando a entrada.')}}
+$('#pvBody').addEventListener('scroll',e=>{if(e.target.id!=='pvGal')return;const i=Math.round(e.target.scrollLeft/e.target.clientWidth);$$('#pvBody .thumbs button').forEach((b,j)=>b.setAttribute('aria-current',i===j))},true);
+$('#pvAdm').onclick=e=>{const p=PUPS.find(x=>x.id===viewId);if(e.target.closest('[data-ved]'))openPup(p);if(e.target.closest('[data-vdel]'))delPup(p)};
+$('#pvBack').onclick=()=>$('#pupView').classList.add('hidden');
+addEventListener('keydown',e=>{if(!$('#resModal').classList.contains('hidden')){if(e.key==='Escape')$('#resModal').classList.add('hidden');return}
+ if($('#pupView').classList.contains('hidden')||!$('#pupModal').classList.contains('hidden'))return;
+ if(e.key==='Escape')$('#pupView').classList.add('hidden');if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.tagName!=='INPUT'){const b=$(`#pvBody [data-g="${e.key==='ArrowLeft'?-1:1}"]`);b?.click()}});
+$('#pChosen').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m)openView(m.closest('li').querySelector('[data-unpick]')?.dataset.unpick)});
+applyTxt();
+function renderAll(){renderAdmin();renderPerfil();renderFilter();renderPups();renderBreed();renderCmp();renderQuiz();renderAjuda()}
+const lg=dog('pug');$('#hdrLogo').innerHTML=lg;$('#ftLogo').innerHTML=dog('pug','#ffffff');
+applyPrefs();authArt();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyPrefs);
+splash(()=>{const s=S.get('sessao',null);if(s&&users[s])login(s);else{$('#auth').classList.remove('hidden')}});
+}
+</script>
+</body>
+</html>
