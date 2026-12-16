@@ -299,6 +299,7 @@ footer .logo{color:#fff}
             <p style="font-weight:800;margin-bottom:6px" id="hello">Olá!</p>
             <h1 id="txtTitulo">Filhotes de Pug, Salsicha, Spitz e Yorkshire criados com carinho</h1>
             <p id="txtSub">Veja quem está disponível, marque o seu preferido e o canil entra em contato com você.</p>
+            <p style="font-weight:800;margin:8px 0 0">🚚 Entregamos em outras cidades · 💳 Restante na entrega, pode parcelar</p>
             <div class="acts">
               <a class="btn light" href="#filhotes">Ver filhotes</a>
               <a class="btn ghost" style="color:#fff;box-shadow:inset 0 0 0 2px #ffffff88" href="#teste">Qual raça combina comigo?</a>
@@ -418,7 +419,7 @@ footer .logo{color:#fff}
           </form>
           <form class="card" id="fPix" novalidate>
             <h4>Reserva com entrada via Pix</h4>
-            <p class="small muted">Aparece quando o cliente toca em “Tenho interesse”. A entrada é calculada sozinha: o cliente escolhe pagar metade (50%) ou um quarto (25%) do valor do filhote.</p>
+            <p class="small muted">Aparece quando o cliente toca em “Tenho interesse”. A entrada é calculada sozinha: o cliente escolhe pagar 50% ou 30% do valor do filhote. O restante é pago na entrega, e pode ser parcelado.</p>
             <div class="row2">
               <div class="field"><label for="zVal">Entrada para filhote sem preço (R$)</label><input id="zVal" inputmode="decimal" placeholder="Ex.: 500"></div>
               <div class="field"><label for="zChave">Chave Pix</label><input id="zChave" placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória"></div>
@@ -496,16 +497,16 @@ O Meu Pet Ideal é o site do canil para apresentar filhotes das raças Pug, Dach
 Você se compromete a informar dados verdadeiros (nome, e-mail e WhatsApp) e a manter sua senha em segredo. A conta é pessoal.
 
 3. Reserva e entrada
-Ao tocar em “Tenho interesse”, você pode reservar o filhote pagando uma entrada via Pix de metade (50%) ou um quarto (25%) do valor do filhote, à sua escolha. O filhote só fica reservado no seu nome depois que o canil confirmar o recebimento da entrada. A entrada faz parte do valor total do filhote.
+Ao tocar em “Tenho interesse”, você pode reservar o filhote pagando uma entrada via Pix de 50% ou 30% do valor do filhote, à sua escolha. A reserva só é feita com uma dessas duas entradas. O filhote só fica reservado no seu nome depois que o canil confirmar o recebimento da entrada. A entrada faz parte do valor total do filhote.
 
 4. Pagamento do restante
-O valor restante, os adicionais escolhidos (como rastreador e pedigree) e a forma de pagamento são combinados direto com o canil antes da entrega.
+O valor restante, incluindo os adicionais escolhidos (como rastreador e pedigree), é pago na entrega do filhote. O restante pode ser parcelado: as condições são combinadas com o canil.
 
 5. Desistência
 Se você desistir da compra, fale com o canil o quanto antes. As condições de devolução da entrada são combinadas caso a caso, respeitando o Código de Defesa do Consumidor.
 
 6. Entrega e saúde
-Os filhotes são entregues com a idade adequada, com a carteirinha de vacinas e vermífugos aplicados até a data. Recomendamos levar o filhote ao veterinário nos primeiros dias.
+Entregamos em outras cidades. A forma de entrega e o custo do transporte são combinados com o canil de acordo com a sua cidade. Os filhotes são entregues com a idade adequada, com a carteirinha de vacinas e vermífugos aplicados até a data. Recomendamos levar o filhote ao veterinário nos primeiros dias.
 
 7. Fotos e informações
 Fotos, idades e valores mostrados no site podem mudar. A confirmação final de cada filhote é feita pelo canil.
@@ -714,7 +715,7 @@ const BG={pug:'#ffe0a8',salsicha:'#ffc9b2',spitz:'#ffe7c2',york:'#d9e2ea'};
 const PUPS=[];
 const fotos=p=>p.fotos||(p.foto?[p.foto]:[]);
 const EXTRAS=Object.assign({rast:{nome:'Rastreador',valor:'',desc:'Coleira com rastreador para acompanhar onde o filhote está pelo celular.'},ped:{nome:'Pedigree',valor:'',desc:'Certificado de registro que comprova a linhagem e a pureza da raça.'}});
-const PIX=Object.assign({valor:'300',chave:'',link:'',texto:'Para reservar seu filhote, pedimos um valor de entrada. Assim que o canil confirmar o pagamento, o filhote fica reservado no seu nome. O restante do valor e a entrega são combinados com o Bruno, a Irene ou o Manoel.'});
+const PIX=Object.assign({valor:'300',chave:'',link:'',texto:'Para reservar seu filhote, pedimos uma entrada. Assim que o canil confirmar o pagamento, o filhote fica reservado no seu nome.'});
 const num=v=>{const t=String(v||'').replace(/[^\d,]/g,'').replace(',','.');return t?+t:NaN};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const precoTxt=v=>isNaN(num(v))?'Consulte o canil':brl(num(v));
@@ -874,7 +875,7 @@ $('#eRaca').innerHTML+=Object.entries(RACAS).map(([k,r])=>`<option value="${k}">
 const zap=w=>{let d=String(w||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d};// BR numbers typed without country code
 const waLink=(num,txt)=>zap(num)?`https://wa.me/${zap(num)}?text=${encodeURIComponent(txt)}`:'';
 function pupMsg(p,ex=[]){const ad=ex.map(k=>EXTRAS[k].nome).join(' e ');const t=total(p,ex);
- return `Olá! Sou ${me.nome}${me.cidade?', de '+me.cidade:''}. Tenho interesse no filhote ${p.nome} (${RACAS[p.raca].nome}, ${p.sexo})${ad?', com '+ad:''}.${t?' Total no site: '+brl(t)+'.':''} Meu WhatsApp: ${me.whats}.`}
+ return `Olá! Tudo bem? Meu nome é ${me.nome}${me.cidade?', sou de '+me.cidade:''}. Estava olhando os filhotes no site Meu Pet Ideal e me apaixonei ${p.sexo==='Fêmea'?'pela':'pelo'} ${p.nome} (${RACAS[p.raca].nome}, ${p.sexo==='Fêmea'?'fêmea':'macho'})${ad?', com '+ad:''}.${t?' Vi que o total fica em '+brl(t)+'.':''} Tenho interesse e algumas dúvidas, podemos conversar?`}
 const xVal=(p,k)=>p?.[k+'V']||EXTRAS[k].valor;
 function total(p,ex){const v=num(p.preco);if(isNaN(v))return 0;return ex.reduce((s,k)=>s+(num(xVal(p,k))||0),v)}
 function renderPerfil(){avatar($('#pAv'));avatar($('#hdrAv'));$('#pName').textContent=me.nome;$('#pSince').textContent='Cliente desde '+fmtDate(me.criado)+(me.cidade?' · '+me.cidade:'');
@@ -916,10 +917,10 @@ $('#setCopy').onclick=async()=>{const{admin,...d}=me;try{await navigator.clipboa
 $('#setClearFav').onclick=()=>{me.favs=[];saveMe();renderPups();renderPerfil();toast('Favoritos limpos')};
 
 // ===== ajuda =====
-function renderAjuda(){const wc=CONTATOS.find(c=>c.whats),wf=$('#waFloat');wf.classList.toggle('hidden',!wc);if(wc){wf.href=waLink(wc.whats,'Olá, '+wc.nome+'! Vim pelo site Meu Pet Ideal.');wf.innerHTML=ico('chat')}
+function renderAjuda(){const wc=CONTATOS.find(c=>c.whats),wf=$('#waFloat');wf.classList.toggle('hidden',!wc);if(wc){wf.href=waLink(wc.whats,'Olá, '+wc.nome+'! Tudo bem?'+(me?.nome?' Meu nome é '+me.nome.split(' ')[0]+'.':'')+' Estava olhando os filhotes no site Meu Pet Ideal e fiquei com algumas dúvidas. Pode me ajudar?');wf.innerHTML=ico('chat')}
  $('#people').innerHTML=CONTATOS.map(c=>`<div class="person"><span class="av">${c.foto?`<img src="${esc(c.foto)}" alt="Foto de ${esc(c.nome)}">`:esc(c.nome[0])}</span><h3 style="margin:0">${c.nome}</h3>
   <p style="margin:0">WhatsApp: ${c.whats?esc(c.whats):'número a cadastrar'}<br>Telefone: ${c.fone?esc(c.fone):'número a cadastrar'}</p>
-  <div class="acts">${c.whats?`<a class="btn light sm" href="${waLink(c.whats,'Olá, '+c.nome+'! Sou '+me.nome+'.')}" target="_blank" rel="noopener">${ico('chat')}Chamar no WhatsApp</a>`:`<button class="btn light sm" disabled>${ico('chat')}WhatsApp em breve</button>`}
+  <div class="acts">${c.whats?`<a class="btn light sm" href="${waLink(c.whats,'Olá, '+c.nome+'! Tudo bem?'+(me?.nome?' Meu nome é '+me.nome.split(' ')[0]+'.':'')+' Estava olhando os filhotes no site Meu Pet Ideal e fiquei com algumas dúvidas. Pode me ajudar?')}" target="_blank" rel="noopener">${ico('chat')}Chamar no WhatsApp</a>`:`<button class="btn light sm" disabled>${ico('chat')}WhatsApp em breve</button>`}
   ${c.fone?`<a class="btn ghost sm" style="color:#fff;box-shadow:inset 0 0 0 2px #ffffff88" href="tel:${esc(c.fone)}">${ico('phone')}Ligar</a>`:''}</div></div>`).join('');
  $('#mPara').innerHTML=CONTATOS.map(c=>`<option>${c.nome}</option>`).join('');
  $('#mList').innerHTML=me.msgs?.length?me.msgs.slice().reverse().map(m=>`<li><span class="grow"><b>${esc(m.assunto)}</b> · para ${esc(m.para)}<br><span class="small muted">${fmtDate(m.em)}</span><br>${esc(m.texto)}</span></li>`).join(''):'<li class="muted">Nenhuma mensagem ainda.</li>';
@@ -927,15 +928,16 @@ function renderAjuda(){const wc=CONTATOS.find(c=>c.whats),wf=$('#waFloat');wf.cl
 $('#fMsg').onsubmit=e=>{e.preventDefault();const texto=$('#mTexto').value.trim();if(texto.length<5)return $('#mErr').textContent='Escreva sua mensagem.';$('#mErr').textContent='';
  const para=$('#mPara').value,assunto=$('#mAssunto').value,c=CONTATOS.find(x=>x.nome===para);
  (me.msgs=me.msgs||[]).push({para,assunto,texto,em:Date.now()});saveMe();
- const full=`Olá, ${para}! Sou ${me.nome} (${me.whats}). Assunto: ${assunto}. ${texto}`;
+ const full=`Olá, ${para}! Tudo bem? Meu nome é ${me.nome}. Estava olhando os filhotes no site Meu Pet Ideal e queria falar sobre: ${assunto}.\n\n${texto}`;
  $('#mOut').innerHTML=c.whats?`<a class="btn wa" href="${waLink(c.whats,full)}" target="_blank" rel="noopener">Abrir conversa com ${esc(para)} no WhatsApp</a>`
   :`<p class="small muted">Mensagem guardada em “Minhas mensagens”. O envio direto para ${esc(para)} será ativado quando o número do WhatsApp for cadastrado.</p>`;
  e.target.querySelector('#mTexto').value='';renderAjuda()};
 const FAQ0=[['Como escolho meu filhote?','Na página inicial, abra o filhote e toque em “Tenho interesse” que você gostou. Ele aparece no seu perfil e o canil é avisado para combinar os próximos passos com você.'],
  ['Posso visitar o canil antes de decidir?','Pode. Use “Enviar mensagem” com o assunto “Agendar visita ao canil” e o Bruno, a Irene ou o Manoel combinam o melhor dia.'],
  ['Os filhotes vão vacinados e vermifugados?','Peça ao canil a carteirinha de cada filhote: ela mostra as vacinas e vermífugos já aplicados e o que falta fazer com o seu veterinário.'],
- ['Como funcionam reserva e pagamento?','Toque em “Tenho interesse” no filhote. Para reservar pedimos uma entrada via Pix, e o restante é combinado direto com o Bruno, a Irene ou o Manoel.'],
- ['Vocês entregam em outras cidades?','Fale com o canil pela central de ajuda informando sua cidade para saber as opções.'],
+ ['Como funcionam reserva e pagamento?','Toque em “Tenho interesse” no filhote. Para reservar é preciso pagar uma entrada via Pix de 50% ou 30% do valor. O restante é pago na entrega e pode ser parcelado.'],
+ ['Vocês entregam em outras cidades?','Sim! Entregamos em outras cidades. Fale com o canil pela central de ajuda informando sua cidade para combinar a entrega.'],
+ ['Posso parcelar?','Pode. Para reservar você paga uma entrada de 50% ou 30% via Pix, e o restante é pago na entrega, podendo ser parcelado.'],
  ['Esqueci minha senha. E agora?','Na tela de entrar, digite seu e-mail e toque em “Esqueci minha senha”. Você recebe um link por e-mail para criar uma nova.'],
  ['Como deixo o site no modo escuro?','Toque no ícone de sol ou lua no topo, ou vá em Configurações, Aparência, Tema.'],
  ['Como edito ou apago meus dados?','No Perfil você edita tudo. Em Configurações, Conta, você pode excluir a conta.']];
@@ -978,7 +980,7 @@ const ASSUNTOS=['🐾 Acabou de chegar: {n}, {r} esperando por você','Novo filh
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function emailPup(p){const r=RACAS[p.raca].nome,fr=pick(FRASES),ent=num(PIX.valor);
  const su=pick(ASSUNTOS).replace('{n}',p.nome).replace('{r}',r);
- const body=`Olá!\n\n${fr}\n\nApresentamos ${p.nome}, ${r} (${p.sexo==='Fêmea'?'fêmea':'macho'}), com ${idade(p.nasc)} de vida.\n${p.cor?'Cor: '+p.cor+'\n':''}Valor: ${precoTxt(p.preco)}\n${p.desc?'\n'+p.desc+'\n':''}\nVeja as fotos e garanta o seu agora:\n${pupUrl(p.id)}\n\n${isNaN(num(p.preco))?'':'Reserve com uma entrada a partir de '+brl(num(p.preco)/4)+' via Pix e o filhote fica guardado para você.\n\n'}Ficou com alguma dúvida? Responda este e-mail ou fale com a gente pelo WhatsApp na Central de Ajuda do site.\n\nCom carinho,\nEquipe Meu Pet Ideal\n\n---\nVocê recebe este e-mail porque se cadastrou no Meu Pet Ideal. Para não receber mais, desligue "Novos filhotes por e-mail" em Configurações.`;
+ const body=`Olá!\n\n${fr}\n\nApresentamos ${p.nome}, ${r} (${p.sexo==='Fêmea'?'fêmea':'macho'}), com ${idade(p.nasc)} de vida.\n${p.cor?'Cor: '+p.cor+'\n':''}Valor: ${precoTxt(p.preco)}\n${p.desc?'\n'+p.desc+'\n':''}\nVeja as fotos e garanta o seu agora:\n${pupUrl(p.id)}\n\n${isNaN(num(p.preco))?'':'Reserve com uma entrada a partir de '+brl(num(p.preco)*.3)+' (30%) via Pix e o filhote fica guardado para você. O restante você paga na entrega e pode parcelar. Entregamos em outras cidades.\n\n'}Ficou com alguma dúvida? Responda este e-mail ou fale com a gente pelo WhatsApp na Central de Ajuda do site.\n\nCom carinho,\nEquipe Meu Pet Ideal\n\n---\nVocê recebe este e-mail porque se cadastrou no Meu Pet Ideal. Para não receber mais, desligue "Novos filhotes por e-mail" em Configurações.`;
  return{su,body}}
 function avisar(p){if(!p||!me?.admin)return;
  const to=Object.entries(users).filter(([id,u])=>id!==ADMIN_UID&&u.email&&u.notifMail!==false).map(([,u])=>u.email);
@@ -1066,12 +1068,13 @@ const avisaCanil=d=>fetch('https://formsubmit.co/ajax/'+KENNEL_MAIL,{method:'POS
 function compImg(f){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const z=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');
  c.width=Math.round(img.width*z);c.height=Math.round(img.height*z);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',.6))};img.onerror=no;img.src=URL.createObjectURL(f)})}
 function openRes(p,ex){const t=total(p,ex),fix=num(PIX.valor),link=/^https:\/\//i.test(PIX.link)?PIX.link:'';
- const ops=t?[[50,t/2],[25,t/4]]:[[0,fix]];let cur=me.escolhas.find(x=>x.id===p.id);
+ const ops=t?[[50,t/2],[30,t*.3]]:[[0,fix]];let cur=me.escolhas.find(x=>x.id===p.id);
  const val=()=>{const r=$('#rsBody input[name=rsPct]:checked');return ops.find(o=>String(o[0])===r?.value)||ops[0]};
  const msg=()=>`${pupMsg(p,ex)} Fiz o Pix da entrada${isNaN(val()[1])?'':' de '+brl(val()[1])} para reservar. Segue o comprovante.`;
  $('#rsBody').innerHTML=`<h3 id="rsT">Reservar ${esc(p.nome)}</h3><p style="white-space:pre-line">${esc(PIX.texto)}</p>
   <div class="facts" style="margin:14px 0"><div><b>${t?brl(t):'Consulte'}</b><span>Total do filhote</span></div></div>
-  ${t?`<p style="margin:0 0 6px"><b>Quanto você quer dar de entrada?</b></p><div style="display:grid;gap:8px;margin-bottom:12px">${ops.map(([pc,v],i)=>`<label class="check" style="border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0"><input type="radio" name="rsPct" value="${pc}" ${i===0?'checked':''}> <span><b>${brl(v)}</b> · ${pc===50?'metade do valor (50%)':'um quarto do valor (25%)'}<br><span class="small muted">Restante: ${brl(t-v)}</span></span></label>`).join('')}</div>`
+  <ul class="small" style="margin:0 0 12px;padding-left:18px"><li>Para reservar, é preciso dar uma das duas entradas: <b>50%</b> ou <b>30%</b>.</li><li>O restante você paga <b>na entrega</b>, e <b>pode parcelar</b>.</li><li>Entregamos em <b>outras cidades</b>.</li></ul>
+  ${t?`<p style="margin:0 0 6px"><b>Quanto você quer dar de entrada?</b></p><div style="display:grid;gap:8px;margin-bottom:12px">${ops.map(([pc,v],i)=>`<label class="check" style="border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0"><input type="radio" name="rsPct" value="${pc}" ${i===0?'checked':''}> <span><b>${brl(v)}</b> · de entrada (${pc}%)<br><span class="small muted">Restante na entrega: ${brl(t-v)}, pode parcelar</span></span></label>`).join('')}</div>`
    :`<p><b>Entrada: ${isNaN(fix)?'a combinar com o canil':brl(fix)}</b></p>`}
   ${PIX.chave?`<div class="field"><label for="rsKey">Chave Pix</label><div style="display:flex;gap:8px"><input id="rsKey" readonly value="${esc(PIX.chave)}"><button class="btn ghost sm" type="button" id="rsCopy">Copiar</button></div></div>`:''}
   ${link?`<a class="btn" style="width:100%;margin-bottom:10px" href="${esc(link)}" target="_blank" rel="noopener">Abrir link do Pix</a>`:''}
