@@ -341,6 +341,30 @@ footer .logo{color:#fff}
           <div class="grid" id="pupGrid" style="margin-top:16px"></div>
         </div>
       </div>
+    </section>
+
+    <section data-view="racas" class="hidden">
+      <div class="breeds band" id="saiba">
+        <div class="wrap">
+          <h2>Saiba sua melhor escolha</h2>
+          <p class="muted" style="max-width:44em">Tudo sobre as quatro raças do canil: tamanho, personalidade, cuidados e saúde. No fim, faça o teste e descubra qual combina com a sua rotina.</p>
+          <div class="chips" id="breedTabs" role="tablist" aria-label="Raças"></div>
+          <div class="bpanel" id="breedPanel"></div>
+
+          <div class="compare">
+            <h3>Compare as quatro raças</h3>
+            <div class="chips" id="cmpTabs" role="group" aria-label="Característica"></div>
+            <div id="cmpBars"></div>
+            <p class="note">Notas de 1 a 5, aproximadas, a partir dos padrões das raças. Cada cão é único.</p>
+          </div>
+
+          <div class="quiz" id="teste">
+            <h3>Teste: qual raça combina com você?</h3>
+            <div id="quizQ"></div>
+            <div class="res" id="quizRes" aria-live="polite">Responda as perguntas para ver o resultado.</div>
+          </div>
+        </div>
+      </div>
       <div class="band" id="comprar" style="padding-top:0">
         <div class="wrap">
           <p class="eyebrow">Como comprar</p><h2>Simples, seguro e com entrega na sua cidade</h2>
@@ -350,18 +374,6 @@ footer .logo{color:#fff}
             <div><b>3</b><h3>Receba seu filhote</h3><p class="muted" style="margin:0">O restante você paga na entrega e pode parcelar. Entregamos em outras cidades.</p></div>
           </div>
         </div>
-      </div>
-      <div class="band" style="background:var(--soft)">
-        <div class="wrap">
-          <p class="eyebrow">Nossas raças</p><h2>Raças disponíveis</h2>
-          <div class="grid" id="homeBreeds" style="margin-top:16px"></div>
-        </div>
-      </div>
-      <div class="band">
-        <div class="wrap"><div class="quiz" style="margin:0;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between">
-          <div style="max-width:36em"><h2 style="color:#fff">Qual raça combina comigo?</h2><p style="margin:0;opacity:.9">Responda algumas perguntas rápidas sobre sua casa e sua rotina e descubra a raça ideal para você.</p></div>
-          <a class="btn" style="background:var(--gold);color:#2a1d12" href="#teste">Fazer o teste</a>
-        </div></div>
       </div>
       <div class="band" id="canil" style="background:var(--soft)">
         <div class="wrap">
@@ -394,30 +406,6 @@ footer .logo{color:#fff}
         </div>
       </div>
 
-    </section>
-
-    <section data-view="racas" class="hidden">
-      <div class="breeds band" id="saiba">
-        <div class="wrap">
-          <h2>Saiba sua melhor escolha</h2>
-          <p class="muted" style="max-width:44em">Tudo sobre as quatro raças do canil: tamanho, personalidade, cuidados e saúde. No fim, faça o teste e descubra qual combina com a sua rotina.</p>
-          <div class="chips" id="breedTabs" role="tablist" aria-label="Raças"></div>
-          <div class="bpanel" id="breedPanel"></div>
-
-          <div class="compare">
-            <h3>Compare as quatro raças</h3>
-            <div class="chips" id="cmpTabs" role="group" aria-label="Característica"></div>
-            <div id="cmpBars"></div>
-            <p class="note">Notas de 1 a 5, aproximadas, a partir dos padrões das raças. Cada cão é único.</p>
-          </div>
-
-          <div class="quiz" id="teste">
-            <h3>Teste: qual raça combina com você?</h3>
-            <div id="quizQ"></div>
-            <div class="res" id="quizRes" aria-live="polite">Responda as perguntas para ver o resultado.</div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- PERFIL -->
@@ -907,7 +895,7 @@ $('#navBottom').innerHTML=NAV.map(([h,t,i])=>`<a href="#${h}" data-h="${h}">${ic
 let pendingId=null;
 function route(){if(!me)return;let h=location.hash.slice(1)||'inicio';
  if(h.startsWith('filhote-')){const id=h.slice(8);$$('[data-view]').forEach(s=>s.classList.toggle('hidden',s.dataset.view!=='inicio'));PUPS.some(p=>p.id===id)?openView(id):pendingId=id;return}
- $('#pupView').classList.add('hidden'); const sub={filhotes:'inicio',canil:'inicio',contato:'inicio',teste:'racas',saiba:'racas',senha:'perfil'};let v=sub[h]||(['inicio','racas','perfil','configuracoes','ajuda'].includes(h)?h:'inicio');
+ $('#pupView').classList.add('hidden'); const sub={filhotes:'inicio',canil:'racas',contato:'racas',comprar:'racas',teste:'racas',saiba:'racas',senha:'perfil'};let v=sub[h]||(['inicio','racas','perfil','configuracoes','ajuda'].includes(h)?h:'inicio');
  if(v==='perfil'&&me.guest){openAuth('Entre ou crie sua conta para ver seu perfil, favoritos e reservas.');v='inicio'}
  $$('[data-view]').forEach(s=>s.classList.toggle('hidden',s.dataset.view!==v));
  const cur=v;
@@ -1217,7 +1205,7 @@ function openRes(p,ex){const t=total(p,ex),fix=num(PIX.valor),link=/^https:\/\//
    <button class="btn" type="button" id="rsPaid" style="width:100%">Já paguei, enviar comprovante</button>
    <p class="small muted" id="rsWaP" style="margin:8px 0 4px">Se preferir, mande o comprovante também pelo WhatsApp:</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap" id="rsWa"></div></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost" type="button" id="rsNo">Agora não</button>${cur?'':'<button class="btn ghost" type="button" id="rsYes">Só reservar, pago depois</button>'}</div>`;
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost" type="button" id="rsNo">Agora não</button></div>`;
  const wa=()=>$('#rsWa').innerHTML=CONTATOS.map(k=>k.whats?`<a class="btn wa sm" href="${waLink(k.whats,msg())}" target="_blank" rel="noopener">${esc(k.nome)}</a>`:'').join('');$('#rsWaP').classList.toggle('hidden',!CONTATOS.some(k=>k.whats));wa();
  $('#rsBody').onchange=e=>{if(e.target.name==='rsPct')wa()};
  $('#resModal').classList.remove('hidden');$('#rsT').focus?.();
@@ -1225,7 +1213,6 @@ function openRes(p,ex){const t=total(p,ex),fix=num(PIX.valor),link=/^https:\/\//
  const cp=$('#rsCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PIX.chave);toast('Chave Pix copiada')}catch(e){$('#rsKey').select();toast('Selecione e copie a chave')}};
  const pick=()=>{cur=me.escolhas.find(x=>x.id===p.id);if(!cur){cur={id:p.id,em:Date.now(),extras:ex};me.escolhas.push(cur)}return cur};
  const fim=m=>{$('#resModal').classList.add('hidden');renderPups();renderPerfil();openView(p.id);toast(m)};
- if(!cur)$('#rsYes').onclick=()=>{pick();saveMe();fim(p.nome+' foi para o seu perfil! Aguardando a entrada.')};
  $('#rsPaid').onclick=async e=>{const f=$('#rsComp').files?.[0],err=$('#rsErr');if(!f)return err.textContent='Anexe o comprovante do Pix.';
   const bt=e.currentTarget;bt.disabled=true;bt.textContent='Enviando...';err.textContent='';
   try{const [pc,v]=val(),c=pick();Object.assign(c,{pct:pc,entrada:isNaN(v)?0:Math.round(v*100)/100,pagoEm:Date.now(),comp:await compImg(f)});{const{admin,uid,guest,...d}=me;await db.doc('users/'+meUid).set(d)}
@@ -1243,7 +1230,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['#docModal','
 $('#pChosen').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m)openView(m.closest('li').querySelector('[data-unpick]')?.dataset.unpick)});
 applyTxt();
 function renderHome(){
- $('#homeBreeds').innerHTML=Object.entries(RACAS).map(([k,r])=>`<button class="bcard" data-hr="${k}">${dog(k,BG[k])}<h3 style="margin:6px 0 0">${esc(r.nome)}</h3><span class="muted small">Porte ${esc(String(r.porte).toLowerCase())} · vive ${esc(r.vida)}</span><span class="small" style="color:var(--brand2);font-weight:800;margin-top:6px">Saiba mais →</span></button>`).join('');
  $('#canTit').textContent=CANIL.titulo;$('#canTxt').textContent=CANIL.texto;$('#canDif').innerHTML=(CANIL.dif||[]).map(d=>`<li>${esc(d)}</li>`).join('');
  $('#canFotos').innerHTML=(CANIL.fotos||[]).length?CANIL.fotos.map((u,i)=>`<img src="${esc(u)}" alt="Foto do canil ${i+1}">`).join(''):Object.keys(RACAS).map(k=>dog(k,BG[k])).join('');
  $('#homeTeam').innerHTML=CONTATOS.map(c=>`<div><span class="av">${c.foto?`<img src="${esc(c.foto)}" alt="Foto de ${esc(c.nome)}">`:esc(c.nome[0])}</span>${esc(c.nome)}</div>`).join('');
@@ -1255,7 +1241,6 @@ function renderHome(){
  const soc=[['insta','Instagram'],['face','Facebook'],['tiktok','TikTok']].filter(([k])=>/^https:\/\//.test(CANIL[k]||''));
  $('#ctSocial').innerHTML=soc.map(([k,t])=>`<a class="btn ghost sm" href="${esc(CANIL[k])}" target="_blank" rel="noopener">${t}</a>`).join('');
  $('#ftSocial').innerHTML=soc.map(([k,t])=>`<a href="${esc(CANIL[k])}" target="_blank" rel="noopener">${t}</a>`).join('')}
-$('#homeBreeds').onclick=e=>{const b=e.target.closest('[data-hr]');if(b){raca=b.dataset.hr;renderBreed();location.hash='saiba'}};
 function renderAll(){renderHome();renderAdmin();renderPerfil();renderFilter();renderPups();renderBreed();renderCmp();renderQuiz();renderAjuda()}
 for(const i of $$('input[type=password]')){const w=document.createElement('div');w.className='pw';i.before(w);w.append(i);
  const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Mostrar senha');b.innerHTML=ico('eye');w.append(b);
