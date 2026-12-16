@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meu Pet Ideal</title>
+<meta name="description" content="Filhotes de Pug, Dachshund (Salsicha), Spitz Alemão (Lulu da Pomerânia) e Yorkshire. Veja fotos, escolha o seu e reserve pelo site.">
+<meta property="og:title" content="Meu Pet Ideal · Filhotes de Pug, Salsicha, Spitz e Yorkshire">
+<meta property="og:description" content="Veja os filhotes disponíveis, as fotos e reserve o seu.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ff5a36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23ff5a36'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='7' cy='10' r='1.8'/%3E%3Ccircle cx='10.3' cy='6.8' r='1.8'/%3E%3Ccircle cx='13.7' cy='6.8' r='1.8'/%3E%3Ccircle cx='17' cy='10' r='1.8'/%3E%3Cpath d='M8 16.5c0-3 1.8-5 4-5s4 2 4 5c0 1.9-1.9 2.6-4 1.7-2.1.9-4 .2-4-1.7z'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:search" content="Site de canil para venda de filhotes de Pug, Dachshund (salsicha), Spitz Alemão (Lulu da Pomerânia) e Yorkshire. O visitante cria uma conta, escolhe filhotes, edita o perfil, ajusta tema claro ou escuro nas configurações e fala com o canil pela central de ajuda. Cada filhote tem página com fotos, descrição e adicionais opcionais de rastreador e pedigree. A administração do canil publica, edita e exclui filhotes e edita contatos, textos, raças e perguntas. Tem abertura animada, guia completo das raças e um teste de qual raça combina com você, em estilo de app com cores coral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -33,6 +39,10 @@ button{cursor:pointer}
 .field label{font-weight:700;font-size:15px}
 .field input,.field select,.field textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
 .field textarea{min-height:96px;resize:vertical}
+.pw{position:relative}.pw input{padding-right:52px}.pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center;border-radius:10px}
+#waFloat{position:fixed;right:16px;bottom:20px;z-index:25;width:58px;height:58px;border-radius:50%;background:#1faa59;color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px #0004;text-decoration:none}
+#waFloat svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2}
+@media(max-width:860px){#waFloat{bottom:84px}}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);outline:0}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
 .err{color:#d42b10;font-weight:700;min-height:1.4em;font-size:15px}
@@ -251,7 +261,9 @@ footer .logo{color:#fff}
         <div class="field"><label for="cSenha">Senha</label><input id="cSenha" type="password" autocomplete="new-password" minlength="6" required></div>
         <div class="field"><label for="cSenha2">Repita a senha</label><input id="cSenha2" type="password" autocomplete="new-password" required></div>
       </div>
-      <label class="check"><input type="checkbox" id="cTermos"> <span>Li e aceito os termos de uso e a política de privacidade.</span></label>
+      <label class="check"><input type="checkbox" id="cMail" checked> <span>Quero receber por e-mail os novos filhotes publicados.</span></label>
+      <label class="check"><input type="checkbox" id="cTermos"> <span>Li e aceito os <a href="#" data-doc="termos">termos de uso</a> e a <a href="#" data-doc="priv">política de privacidade</a>.</span></label>
+      <button type="button" class="btn ghost sm" data-doc="termos" style="margin-bottom:8px">Ler os termos antes de criar a conta</button>
       <p class="err" id="cErr" role="alert"></p>
       <button class="btn" type="submit" style="width:100%">Criar conta e entrar</button>
     </form>
@@ -458,7 +470,7 @@ footer .logo{color:#fff}
         <h3>Notificações</h3>
         <div class="group">
           <label class="item"><span class="ic" data-i="chat"></span><span class="t"><b>Novas ninhadas pelo WhatsApp</b><small>O canil avisa quando nascerem filhotes da sua raça preferida</small></span><input type="checkbox" class="sw" id="swWhats"></label>
-          <label class="item"><span class="ic" data-i="mail"></span><span class="t"><b>Novidades por e-mail</b></span><input type="checkbox" class="sw" id="swMail"></label>
+          <label class="item"><span class="ic" data-i="mail"></span><span class="t"><b>Novos filhotes por e-mail</b><small>Receba um aviso quando o canil publicar um filhote</small></span><input type="checkbox" class="sw" id="swMail"></label>
         </div>
         <h3>Conta</h3>
         <div class="group">
@@ -477,9 +489,31 @@ footer .logo{color:#fff}
         <div class="group">
           <a class="item" href="#ajuda"><span class="ic" data-i="help"></span><span class="t"><b>Central de ajuda</b><small>Fale com o Bruno, a Irene ou o Manoel</small></span></a>
           <div class="item"><span class="ic" data-i="globe"></span><span class="t"><b>Idioma</b></span><span class="muted">Português (Brasil)</span></div>
-          <details class="doc"><summary>Termos de uso</summary><div class="muted" id="txtTermos" style="white-space:pre-line">Texto dos termos de uso a ser enviado pelo canil. Ele deve explicar reserva, pagamento, entrega e garantia dos filhotes.</div></details>
-          <details class="doc"><summary>Política de privacidade</summary><div class="muted" id="txtPriv" style="white-space:pre-line">Coletamos nome, e-mail, WhatsApp, cidade e as suas escolhas de filhotes apenas para o atendimento do canil. Você pode editar ou excluir seus dados a qualquer momento nesta tela. Texto final a ser revisado pelo canil, conforme a LGPD.</div></details>
-          <div class="item"><span class="ic" data-i="paw"></span><span class="t"><b>Meu Pet Ideal</b><small>Versão 1.0, protótipo</small></span></div>
+          <details class="doc"><summary>Termos de uso</summary><div class="muted" id="txtTermos" style="white-space:pre-line">1. Sobre o site
+O Meu Pet Ideal é o site do canil para apresentar filhotes das raças Pug, Dachshund (Salsicha), Spitz Alemão (Lulu) e Yorkshire Terrier. Ao criar sua conta você concorda com estes termos.
+
+2. Sua conta
+Você se compromete a informar dados verdadeiros (nome, e-mail e WhatsApp) e a manter sua senha em segredo. A conta é pessoal.
+
+3. Reserva e entrada
+Ao tocar em “Tenho interesse”, você pode reservar o filhote pagando um valor de entrada via Pix. O filhote só fica reservado no seu nome depois que o canil confirmar o recebimento da entrada. A entrada faz parte do valor total do filhote.
+
+4. Pagamento do restante
+O valor restante, os adicionais escolhidos (como rastreador e pedigree) e a forma de pagamento são combinados direto com o canil antes da entrega.
+
+5. Desistência
+Se você desistir da compra, fale com o canil o quanto antes. As condições de devolução da entrada são combinadas caso a caso, respeitando o Código de Defesa do Consumidor.
+
+6. Entrega e saúde
+Os filhotes são entregues com a idade adequada, com a carteirinha de vacinas e vermífugos aplicados até a data. Recomendamos levar o filhote ao veterinário nos primeiros dias.
+
+7. Fotos e informações
+Fotos, idades e valores mostrados no site podem mudar. A confirmação final de cada filhote é feita pelo canil.
+
+8. Contato
+Dúvidas sobre estes termos podem ser enviadas ao Bruno, à Irene ou ao Manoel pela Central de Ajuda.</div></details>
+          <details class="doc"><summary>Política de privacidade</summary><div class="muted" id="txtPriv" style="white-space:pre-line">Coletamos nome, e-mail, WhatsApp, cidade e as suas escolhas de filhotes apenas para o atendimento do canil. Você pode editar ou excluir seus dados a qualquer momento nesta tela. Seus dados não são vendidos nem compartilhados com terceiros. Se você aceitou receber e-mails, enviamos avisos de novos filhotes, e você pode desligar em Configurações. Tratamos seus dados conforme a LGPD (Lei 13.709/2018).</div></details>
+          <div class="item"><span class="ic" data-i="paw"></span><span class="t"><b>Meu Pet Ideal</b><small>Versão 2.0</small></span></div>
         </div>
       </div>
     </section>
@@ -524,6 +558,7 @@ footer .logo{color:#fff}
 </div>
 
 <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="box"><h3 id="mdT"></h3><p id="mdP" class="muted"></p><div class="acts"><button class="btn ghost" id="mdNo">Cancelar</button><button class="btn" id="mdYes">Confirmar</button></div></div></div>
+<div id="docModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="dmT" style="position:fixed;inset:0;z-index:90;background:#0008;display:grid;place-items:center;padding:16px"><div class="box" style="background:var(--card);border-radius:24px;padding:24px;max-width:560px;width:100%;max-height:86vh;display:flex;flex-direction:column"><h3 id="dmT" style="margin-top:0"></h3><div id="dmP" class="muted" style="white-space:pre-line;overflow:auto;flex:1"></div><div class="acts" style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px"><button class="btn ghost" id="dmNo">Fechar</button><button class="btn" id="dmYes">Li e aceito</button></div></div></div>
 <div id="pupModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pmT" style="position:fixed;inset:0;z-index:80;background:#0008;overflow:auto;padding:16px">
  <form class="card" id="fPup" novalidate style="max-width:560px;margin:4vh auto">
   <h3 id="pmT">Publicar filhote</h3>
@@ -553,6 +588,7 @@ footer .logo{color:#fff}
 <div id="resModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rsT" style="position:fixed;inset:0;z-index:85;background:#0008;overflow:auto;padding:16px">
  <div class="card" style="max-width:520px;margin:4vh auto" id="rsBody"></div>
 </div>
+<a id="waFloat" class="hidden" target="_blank" rel="noopener" aria-label="Falar com o canil no WhatsApp"></a>
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
@@ -599,6 +635,7 @@ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0
 trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
 info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
 phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'};
+I.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';I.eyeoff='<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';I.share='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>';
 const ico=(n,c='ico')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 $$('[data-i]').forEach(e=>e.innerHTML=ico(e.dataset.i));
 
@@ -726,12 +763,17 @@ $('#fCad').onsubmit=async e=>{e.preventDefault();const err=$('#cErr');
  if(digits(whats).length<10)return err.textContent='Digite seu WhatsApp com DDD.';
  if(senha.length<6)return err.textContent='A senha precisa ter pelo menos 6 caracteres.';
  if(senha!==$('#cSenha2').value)return err.textContent='As senhas não são iguais.';
- if(!$('#cTermos').checked)return err.textContent='Aceite os termos para continuar.';
- err.textContent='';novo={nome,email,whats,cidade:$('#cCidade').value.trim(),criado:Date.now(),escolhas:[],favs:[],msgs:[],apelido:'',nasc:'',raca:'',contato:'WhatsApp',casa:'',foto:''};
+ if(!$('#cTermos').checked)return err.textContent='Leia e aceite os termos de uso para continuar.';
+ err.textContent='';novo={nome,email,whats,cidade:$('#cCidade').value.trim(),criado:Date.now(),escolhas:[],favs:[],msgs:[],apelido:'',nasc:'',raca:'',contato:'WhatsApp',casa:'',foto:'',notifMail:$('#cMail').checked,termosEm:Date.now()};
  try{await auth.createUserWithEmailAndPassword(email,senha);toast('Conta criada! Bem-vindo, '+nome.split(' ')[0])}catch(x){novo=null;err.textContent=errMsg(x)}};
 let novo=null;
 $('#fLog').onsubmit=async e=>{e.preventDefault();const email=$('#lEmail').value.trim().toLowerCase();
  try{await auth.signInWithEmailAndPassword(email,$('#lSenha').value);$('#lErr').textContent=''}catch(x){$('#lErr').textContent=errMsg(x)}};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-doc]');if(!d)return;e.preventDefault();const t=d.dataset.doc==='termos';
+ $('#dmT').textContent=t?'Termos de uso':'Política de privacidade';$('#dmP').textContent=$(t?'#txtTermos':'#txtPriv').textContent;$('#dmP').scrollTop=0;
+ $('#dmYes').classList.toggle('hidden',!!me);$('#docModal').classList.remove('hidden');$('#dmNo').focus()});
+$('#dmNo').onclick=()=>$('#docModal').classList.add('hidden');
+$('#dmYes').onclick=()=>{$('#cTermos').checked=true;$('#cErr').textContent='';$('#docModal').classList.add('hidden')};
 $('#lEsq').onclick=async()=>{const email=$('#lEmail').value.trim();if(!okMail(email))return $('#lErr').textContent='Digite seu e-mail acima e toque de novo.';
  try{await auth.sendPasswordResetEmail(email);$('#lErr').textContent='';toast('Enviamos um link para criar uma nova senha no seu e-mail.')}catch(x){$('#lErr').textContent=errMsg(x)}};
 let unsubMe=null,unsubAdm=[];
@@ -751,7 +793,9 @@ function showAuth(){unsubMe?.();unsubAdm.forEach(f=>f());unsubAdm=[];me=null;meU
 const NAV=[['inicio','Início','home'],['racas','Raças','paw'],['ajuda','Ajuda','help'],['perfil','Perfil','user'],['configuracoes','Ajustes','gear']];
 $('#navMain').innerHTML=NAV.map(([h,t,i])=>`<a href="#${h}" data-h="${h}">${ico(i)}${h==='configuracoes'?'Configurações':t}</a>`).join('');
 $('#navBottom').innerHTML=NAV.map(([h,t,i])=>`<a href="#${h}" data-h="${h}">${ico(i)}${t}</a>`).join('');
+let pendingId=null;
 function route(){if(!me)return;let h=location.hash.slice(1)||'inicio';
+ if(h.startsWith('filhote-')){const id=h.slice(8);$$('[data-view]').forEach(s=>s.classList.toggle('hidden',s.dataset.view!=='inicio'));PUPS.some(p=>p.id===id)?openView(id):pendingId=id;return}
  const sub={filhotes:'inicio',teste:'racas',saiba:'racas',senha:'perfil'};const v=sub[h]||(['inicio','racas','perfil','configuracoes','ajuda'].includes(h)?h:'inicio');
  $$('[data-view]').forEach(s=>s.classList.toggle('hidden',s.dataset.view!==v));
  const cur=v;
@@ -766,16 +810,19 @@ function renderHero(){$('#hello').textContent='Olá, '+first()+'!';
 function renderFilter(){const ops=[['todos','Todos'],['pug','Pug'],['salsicha','Salsicha'],['spitz','Spitz'],['york','Yorkshire'],['favs','Favoritos']];
  $('#pupFilter').innerHTML=ops.map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${filtro===k}">${t}</button>`).join('')}
 $('#pupFilter').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;renderFilter();renderPups()};
-function renderPups(){const list=PUPS.filter(p=>filtro==='todos'||p.raca===filtro||(filtro==='favs'&&me.favs.includes(p.id)));
+let pupsOk=false;
+const ordem=p=>p.status==='Disponível'?0:p.status==='Reservado'?1:2;
+function renderPups(){if(!pupsOk){$('#pupGrid').innerHTML='<p class="muted">Carregando filhotes...</p>';return}const list=PUPS.slice().sort((a,b)=>ordem(a)-ordem(b)).filter(p=>filtro==='todos'||p.raca===filtro||(filtro==='favs'&&me.favs.includes(p.id)));
  $('#pupGrid').innerHTML=list.length?list.map(p=>{const fav=me.favs.includes(p.id),ch=me.escolhas.some(x=>x.id===p.id),res=p.status!=='Disponível',f=fotos(p);
-  return `<article class="pup"><div class="pic" data-open="${p.id}">${f.length?`<img src="${esc(f[0])}" alt="Foto de ${esc(p.nome)}">`:dog(p.raca)}${ch?'<span class="chosen">Escolhido</span>':''}<span class="tag${res?' res':''}">${esc(p.status)}</span><button class="iconbtn fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav?'Remover dos':'Salvar nos'} favoritos: ${esc(p.nome)}">${ico('heart')}</button></div>
+  return `<article class="pup"><div class="pic" data-open="${p.id}">${f.length?`<img src="${esc(f[0])}" alt="Foto de ${esc(p.nome)}">`:dog(p.raca)}${ch?'<span class="chosen">Escolhido</span>':''}<span class="tag${res?' res':''}">${esc(p.status)}${!res&&Date.now()-p.criado<2592e5?' · Novo!':''}</span><button class="iconbtn fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav?'Remover dos':'Salvar nos'} favoritos: ${esc(p.nome)}">${ico('heart')}</button></div>
   <div class="body"><h3 style="margin:0">${esc(p.nome)}</h3><p class="muted" style="margin:0 0 6px">${RACAS[p.raca].nome} · ${p.sexo}</p>
   <dl><dt>Idade</dt><dd>${idade(p.nasc)}</dd><dt>Cor</dt><dd>${esc(p.cor)}</dd><dt>Valor</dt><dd>${precoTxt(p.preco)}</dd></dl>
-  <button class="btn" data-open="${p.id}">Ver detalhes${f.length>1?' e '+f.length+' fotos':''}</button>${me.admin?`<div class="admrow"><button class="btn ghost sm" data-edit="${p.id}">Editar</button><button class="btn ghost sm" data-del="${p.id}">Excluir</button></div>`:''}</div></article>`}).join(''):`<p class="muted">${filtro==='favs'?'Nenhum favorito ainda. Toque no coração de um filhote para salvar.':PUPS.length?'Nenhum filhote desta raça no momento.':'Ainda não há filhotes publicados. Volte em breve!'}</p>`}
+  <button class="btn" data-open="${p.id}">Ver detalhes${f.length>1?' e '+f.length+' fotos':''}</button>${me.admin?`<div class="admrow"><button class="btn ghost sm" data-edit="${p.id}">Editar</button><button class="btn ghost sm" data-del="${p.id}">Excluir</button><button class="btn ghost sm" data-mail="${p.id}">Avisar por e-mail</button></div>`:''}</div></article>`}).join(''):`<p class="muted">${filtro==='favs'?'Nenhum favorito ainda. Toque no coração de um filhote para salvar.':PUPS.length?'Nenhum filhote desta raça no momento.':'Ainda não há filhotes publicados. Volte em breve!'}</p>`}
 $('#pupGrid').onclick=e=>{const f=e.target.closest('[data-fav]'),o=e.target.closest('[data-open]'),p=null,ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
- if(o&&!f)return openView(o.dataset.open);
+ if(o&&!f){location.hash='filhote-'+o.dataset.open;return}
  if(ed)openPup(PUPS.find(x=>x.id===ed.dataset.edit));
  if(dl){const pp=PUPS.find(x=>x.id===dl.dataset.del);delPup(pp)}
+ const ml=e.target.closest('[data-mail]');if(ml)avisar(PUPS.find(x=>x.id===ml.dataset.mail));
  if(f){const id=f.dataset.fav;me.favs=me.favs.includes(id)?me.favs.filter(x=>x!==id):[...me.favs,id];saveMe();renderPups();renderPerfil()}
  if(p&&!p.disabled){const id=p.dataset.pick,pup=PUPS.find(x=>x.id===id);
   if(me.escolhas.some(x=>x.id===id)){me.escolhas=me.escolhas.filter(x=>x.id!==id);toast('Escolha desfeita')}
@@ -824,7 +871,8 @@ $('#quizRes').onclick=e=>{const s=e.target.closest('[data-see]'),v=e.target.clos
 // ===== perfil =====
 const avatar=(el)=>{el.innerHTML=me.foto?`<img src="${esc(me.foto)}" alt="">`:esc((me.nome||'?')[0].toUpperCase())};
 $('#eRaca').innerHTML+=Object.entries(RACAS).map(([k,r])=>`<option value="${k}">${r.nome}</option>`).join('');
-const waLink=(num,txt)=>num?`https://wa.me/${num}?text=${encodeURIComponent(txt)}`:'';
+const zap=w=>{let d=String(w||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d};// BR numbers typed without country code
+const waLink=(num,txt)=>zap(num)?`https://wa.me/${zap(num)}?text=${encodeURIComponent(txt)}`:'';
 function pupMsg(p,ex=[]){const ad=ex.map(k=>EXTRAS[k].nome).join(' e ');const t=total(p,ex);
  return `Olá! Sou ${me.nome}${me.cidade?', de '+me.cidade:''}. Tenho interesse no filhote ${p.nome} (${RACAS[p.raca].nome}, ${p.sexo})${ad?', com '+ad:''}.${t?' Total no site: '+brl(t)+'.':''} Meu WhatsApp: ${me.whats}.`}
 const xVal=(p,k)=>p?.[k+'V']||EXTRAS[k].valor;
@@ -864,18 +912,18 @@ $('#swMail').onchange=e=>{me.notifMail=e.target.checked;saveMe();toast('Preferê
 $('#goSenha').onclick=e=>{e.preventDefault();location.hash='senha'};
 $('#setSair').onclick=logout;
 $('#setDel').onclick=()=>ask('Excluir sua conta?','Seu perfil, escolhas, favoritos e mensagens serão apagados. Isso não pode ser desfeito.',async()=>{const u=auth.currentUser;try{await u.delete();await db.doc('users/'+u.uid).delete().catch(()=>{});toast('Conta excluída')}catch(x){toast(errMsg(x))}});
-$('#setCopy').onclick=async()=>{const{admin,...d}=me;try{await navigator.clipboard.writeText(JSON.stringify(d,null,2));toast('Dados copiados')}catch(e){toast('Não foi possível copiar neste navegador')}};
+$('#setCopy').onclick=async()=>{const{admin,...d}=me;try{await navigator.clipboard.writeText(JSON.stringify(d,null,2));toast('Dados copiados')}catch(e){const t=document.createElement('textarea');t.value=JSON.stringify(d,null,2);document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();toast(ok?'Dados copiados':'Não foi possível copiar neste navegador')}};
 $('#setClearFav').onclick=()=>{me.favs=[];saveMe();renderPups();renderPerfil();toast('Favoritos limpos')};
 
 // ===== ajuda =====
-function renderAjuda(){
+function renderAjuda(){const wc=CONTATOS.find(c=>c.whats),wf=$('#waFloat');wf.classList.toggle('hidden',!wc);if(wc){wf.href=waLink(wc.whats,'Olá, '+wc.nome+'! Vim pelo site Meu Pet Ideal.');wf.innerHTML=ico('chat')}
  $('#people').innerHTML=CONTATOS.map(c=>`<div class="person"><span class="av">${c.foto?`<img src="${esc(c.foto)}" alt="Foto de ${esc(c.nome)}">`:esc(c.nome[0])}</span><h3 style="margin:0">${c.nome}</h3>
   <p style="margin:0">WhatsApp: ${c.whats?esc(c.whats):'número a cadastrar'}<br>Telefone: ${c.fone?esc(c.fone):'número a cadastrar'}</p>
   <div class="acts">${c.whats?`<a class="btn light sm" href="${waLink(c.whats,'Olá, '+c.nome+'! Sou '+me.nome+'.')}" target="_blank" rel="noopener">${ico('chat')}Chamar no WhatsApp</a>`:`<button class="btn light sm" disabled>${ico('chat')}WhatsApp em breve</button>`}
   ${c.fone?`<a class="btn ghost sm" style="color:#fff;box-shadow:inset 0 0 0 2px #ffffff88" href="tel:${esc(c.fone)}">${ico('phone')}Ligar</a>`:''}</div></div>`).join('');
  $('#mPara').innerHTML=CONTATOS.map(c=>`<option>${c.nome}</option>`).join('');
  $('#mList').innerHTML=me.msgs?.length?me.msgs.slice().reverse().map(m=>`<li><span class="grow"><b>${esc(m.assunto)}</b> · para ${esc(m.para)}<br><span class="small muted">${fmtDate(m.em)}</span><br>${esc(m.texto)}</span></li>`).join(''):'<li class="muted">Nenhuma mensagem ainda.</li>';
- $('#swWhats').checked=me.notifWhats!==false;$('#swMail').checked=!!me.notifMail}
+ $('#swWhats').checked=me.notifWhats!==false;$('#swMail').checked=me.notifMail!==false}
 $('#fMsg').onsubmit=e=>{e.preventDefault();const texto=$('#mTexto').value.trim();if(texto.length<5)return $('#mErr').textContent='Escreva sua mensagem.';$('#mErr').textContent='';
  const para=$('#mPara').value,assunto=$('#mAssunto').value,c=CONTATOS.find(x=>x.nome===para);
  (me.msgs=me.msgs||[]).push({para,assunto,texto,em:Date.now()});saveMe();
@@ -886,7 +934,7 @@ $('#fMsg').onsubmit=e=>{e.preventDefault();const texto=$('#mTexto').value.trim()
 const FAQ0=[['Como escolho meu filhote?','Na página inicial, abra o filhote e toque em “Tenho interesse” que você gostou. Ele aparece no seu perfil e o canil é avisado para combinar os próximos passos com você.'],
  ['Posso visitar o canil antes de decidir?','Pode. Use “Enviar mensagem” com o assunto “Agendar visita ao canil” e o Bruno, a Irene ou o Manoel combinam o melhor dia.'],
  ['Os filhotes vão vacinados e vermifugados?','Peça ao canil a carteirinha de cada filhote: ela mostra as vacinas e vermífugos já aplicados e o que falta fazer com o seu veterinário.'],
- ['Como funcionam reserva e pagamento?','As condições de reserva e as formas de pagamento são combinadas direto com o Bruno, a Irene ou o Manoel.'],
+ ['Como funcionam reserva e pagamento?','Toque em “Tenho interesse” no filhote. Para reservar pedimos uma entrada via Pix, e o restante é combinado direto com o Bruno, a Irene ou o Manoel.'],
  ['Vocês entregam em outras cidades?','Fale com o canil pela central de ajuda informando sua cidade para saber as opções.'],
  ['Esqueci minha senha. E agora?','Na tela de entrar, digite seu e-mail e toque em “Esqueci minha senha”. Você recebe um link por e-mail para criar uma nova.'],
  ['Como deixo o site no modo escuro?','Toque no ícone de sol ou lua no topo, ou vá em Configurações, Aparência, Tema.'],
@@ -918,9 +966,27 @@ $('#fPup').onsubmit=e=>{e.preventDefault();const nome=$('#uNome').value.trim(),n
  const dados={nome,raca:RACAS[$('#uRaca').value]?$('#uRaca').value:'pug',sexo:$('#uSexo').value,cor:$('#uCor').value.trim(),nasc:new Date(y,m-1,d).getTime(),preco:$('#uPreco').value.trim(),status:$('#uStatus').value,desc:$('#uDesc').value.trim(),fotos:fotoNova.slice(),rast:$('#uRast').checked,ped:$('#uPed').checked,rastV:$('#uRV').value.trim(),pedV:$('#uPV').value.trim()};
  const id=editId||db.collection('pups').doc().id;dados.criado=PUPS.find(x=>x.id===id)?.criado||Date.now();
  const bt=e.submitter||$('#fPup [type=submit]');bt.disabled=true;
- db.doc('pups/'+id).set(dados).then(()=>{$('#pupModal').classList.add('hidden');filtro='todos';renderFilter();toast(editId?'Filhote atualizado':'Filhote publicado')})
+ db.doc('pups/'+id).set(dados).then(()=>{$('#pupModal').classList.add('hidden');filtro='todos';renderFilter();toast(editId?'Filhote atualizado':'Filhote publicado');if(!editId)avisar({id,...dados})})
   .catch(x=>{$('#uErr').textContent=String(x?.message||'').includes('exceeds the maximum')?'Fotos grandes demais. Tire uma ou duas e tente de novo.':errMsg(x);fail(x)}).finally(()=>bt.disabled=false)};
-function applyTxt(){if(TXT.titulo)$('#txtTitulo').textContent=TXT.titulo;if(TXT.sub)$('#txtSub').textContent=TXT.sub;if(TXT.termos)$('#txtTermos').textContent=TXT.termos;if(TXT.priv)$('#txtPriv').textContent=TXT.priv}
+function applyTxt(){if(TXT.titulo)$('#txtTitulo').textContent=TXT.titulo;if(TXT.sub)$('#txtSub').textContent=TXT.sub;if(TXT.termos&&!TXT.termos.startsWith('Texto dos termos de uso a ser'))$('#txtTermos').textContent=TXT.termos;if(TXT.priv&&!TXT.priv.includes('Texto final a ser revisado'))$('#txtPriv').textContent=TXT.priv}
+const FRASES=['Tem gente que espera muito tempo pelo companheiro certo. A espera acabou.',
+ 'Criado com amor, cuidado e dedicação desde o primeiro dia, pronto para fazer parte da sua família.',
+ 'Alguns encontros mudam a nossa vida. Este pode ser o seu.',
+ 'Saúde, carinho e procedência: tudo o que você procura em um só filhote.',
+ 'Oportunidades assim duram pouco. Os primeiros interessados têm prioridade na reserva.'];
+const ASSUNTOS=['🐾 Acabou de chegar: {n}, {r} esperando por você','Novo filhote no Meu Pet Ideal: conheça {n}!','{n} chegou e pode ser o novo amor da sua casa','Exclusivo para clientes: {n}, {r}, já disponível'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function emailPup(p){const r=RACAS[p.raca].nome,fr=pick(FRASES),ent=num(PIX.valor);
+ const su=pick(ASSUNTOS).replace('{n}',p.nome).replace('{r}',r);
+ const body=`Olá!\n\n${fr}\n\nApresentamos ${p.nome}, ${r} (${p.sexo==='Fêmea'?'fêmea':'macho'}), com ${idade(p.nasc)} de vida.\n${p.cor?'Cor: '+p.cor+'\n':''}Valor: ${precoTxt(p.preco)}\n${p.desc?'\n'+p.desc+'\n':''}\nVeja as fotos e garanta o seu agora:\n${pupUrl(p.id)}\n\n${isNaN(ent)?'':'Reserve com uma entrada de '+brl(ent)+' via Pix e o filhote fica guardado para você.\n\n'}Ficou com alguma dúvida? Responda este e-mail ou fale com a gente pelo WhatsApp na Central de Ajuda do site.\n\nCom carinho,\nEquipe Meu Pet Ideal\n\n---\nVocê recebe este e-mail porque se cadastrou no Meu Pet Ideal. Para não receber mais, desligue "Novos filhotes por e-mail" em Configurações.`;
+ return{su,body}}
+function avisar(p){if(!p||!me?.admin)return;
+ const to=Object.entries(users).filter(([id,u])=>id!==ADMIN_UID&&u.email&&u.notifMail!==false).map(([,u])=>u.email);
+ if(!to.length)return toast('Nenhum cliente aceitou receber e-mails ainda.');
+ ask('Avisar os clientes por e-mail?',`Vamos abrir o Gmail com um e-mail pronto sobre ${p.nome} para ${to.length} cliente${to.length>1?'s':''}. Os endereços vão em cópia oculta. Confira o texto e toque em Enviar.`,()=>{
+  const{su,body}=emailPup(p);
+  // shortcut: one Gmail compose window via URL, long BCC lists (~150+) may exceed URL limits; upgrade to an email service then
+  open('https://mail.google.com/mail/?view=cm&fs=1&authuser='+encodeURIComponent(me.email)+'&bcc='+encodeURIComponent(to.join(','))+'&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(body),'_blank','noopener')})}
 function renderAdmin(){$$('.adm').forEach(x=>x.classList.toggle('hidden',!me.admin));
  if(!me.admin)return;
  $('#aCont').innerHTML=CONTATOS.map((c,i)=>`<div class="field" style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px"><span class="av" style="width:56px;height:56px">${c.foto?`<img src="${esc(c.foto)}" alt="">`:esc(c.nome[0])}</span><b style="flex:1">${esc(c.nome)}</b><label class="btn ghost sm" for="aP${i}">${c.foto?'Trocar foto':'Colocar foto'}</label><input type="file" accept="image/*" id="aP${i}" data-cf="${i}" class="hidden">${c.foto?`<button type="button" class="btn ghost sm" data-cfdel="${i}">Remover</button>`:''}</div><div class="field"><label for="aW${i}">WhatsApp de ${c.nome}</label><input id="aW${i}" inputmode="numeric" value="${esc(c.whats)}"></div><div class="field"><label for="aF${i}">Telefone de ${c.nome}</label><input id="aF${i}" type="tel" value="${esc(c.fone)}"></div>`).join('');
@@ -929,7 +995,8 @@ function renderAdmin(){$$('.adm').forEach(x=>x.classList.toggle('hidden',!me.adm
  $('#qTxt').value=FAQ.map(([q,a])=>q+'\n'+a).join('\n\n');fillRaca();
  $('#aTit').value=$('#txtTitulo').textContent;$('#aSub').value=$('#txtSub').textContent;$('#aTer').value=$('#txtTermos').textContent;$('#aPri').value=$('#txtPriv').textContent;
  const cl=Object.entries(users).filter(([id])=>id!==ADMIN_UID);
- $('#aClientes').innerHTML=cl.length?cl.map(([uid,u])=>`<li><span class="grow"><b>${esc(u.nome)}</b> · ${esc(u.whats)} · ${esc(u.email)}${u.cidade?' · '+esc(u.cidade):''}<br><span class="small muted">Escolheu: ${(u.escolhas||[]).map(c=>esc(PUPS.find(p=>p.id===c.id)?.nome||'filhote excluído')+((c.extras||[]).length?' (com '+c.extras.map(k=>EXTRAS[k].nome).join(' e ')+')':'')+` <button class="btn ghost sm" data-pago="${uid}|${esc(c.id)}">${PAGOS[uid]?.[c.id]?'Entrada recebida ✓':'Marcar entrada recebida'}</button>`).join(' ')||'nenhum filhote ainda'}</span></span></li>`).join('')
+
+ $('#aClientes').innerHTML=cl.length?cl.map(([uid,u])=>`<li><span class="grow"><b>${esc(u.nome)}</b> · ${zap(u.whats)?`<a href="https://wa.me/${zap(u.whats)}" target="_blank" rel="noopener">${esc(u.whats)}</a>`:esc(u.whats)} · ${esc(u.email)}${u.cidade?' · '+esc(u.cidade):''}<br><span class="small muted">Escolheu: ${(u.escolhas||[]).map(c=>esc(PUPS.find(p=>p.id===c.id)?.nome||'filhote excluído')+((c.extras||[]).length?' (com '+c.extras.map(k=>EXTRAS[k].nome).join(' e ')+')':'')+` <button class="btn ghost sm" data-pago="${uid}|${esc(c.id)}">${PAGOS[uid]?.[c.id]?'Entrada recebida ✓':'Marcar entrada recebida'}</button>`).join(' ')||'nenhum filhote ainda'}</span></span></li>`).join('')
   :'<li class="muted">Nenhum cliente cadastrado ainda.</li>'}
 $('#aCont').onchange=e=>{const i=e.target.dataset.cf,f=e.target.files?.[0];if(i==null||!f)return;const img=new Image();
  img.onload=()=>{const c=document.createElement('canvas'),z=200,m=Math.min(img.width,img.height);c.width=c.height=z;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);
@@ -945,7 +1012,7 @@ $('#aClientes').onclick=e=>{const b=e.target.closest('[data-pago]');if(!b)return
  db.doc('pagos/'+uid).set({[id]:v},{merge:true}).then(()=>toast(v?'Entrada marcada como recebida':'Marcação desfeita')).catch(fail)};
 $('#fExtras').onsubmit=e=>{e.preventDefault();EXTRAS.rast.valor=$('#xRV').value.trim();EXTRAS.ped.valor=$('#xPV').value.trim();EXTRAS.rast.desc=$('#xRD').value.trim();EXTRAS.ped.desc=$('#xPD').value.trim();
  saveCfg('extras',EXTRAS).then(()=>toast('Adicionais salvos'))};
-$('#fFaq').onsubmit=e=>{e.preventDefault();FAQ=$('#qTxt').value.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const[q,...a]=b.split('\n');return[q.trim(),a.join('\n').trim()]});saveCfg('faq',FAQ).then(()=>toast('Perguntas salvas'))};
+$('#fFaq').onsubmit=e=>{e.preventDefault();FAQ=$('#qTxt').value.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const[q,...a]=b.split('\n');return[q.trim(),a.join('\n').trim()]});saveCfg('faq',FAQ.map(([q,a])=>({q,a}))).then(()=>toast('Perguntas salvas'))};
 const RF=[['nome','Nome'],['tb','Também chamado de'],['origem','Origem'],['porte','Porte'],['peso','Peso adulto'],['altura','Altura'],['vida','Expectativa de vida'],['resumo','Resumo'],['alim','Alimentação'],['ideal','Ideal para']];
 const RL=[['perso','Personalidade'],['cuidados','Cuidados do dia a dia'],['saude','Saúde: fique de olho'],['curio','Curiosidades']];
 $('#rSel').innerHTML=Object.entries(RACAS).map(([k,r])=>`<option value="${k}">${esc(r.nome)}</option>`).join('');
@@ -975,8 +1042,11 @@ function openView(id,keep){const p=PUPS.find(x=>x.id===id);if(!p)return;const se
   ${ex.length?`<h3 style="margin-top:20px">Adicionais opcionais</h3>${ex.map(k=>`<label class="extra"><input type="checkbox" data-x="${k}" ${(ch?.extras||[]).includes(k)?'checked':''} ${ch?'disabled':''}><span class="grow"><b>${esc(EXTRAS[k].nome)}</b><br><span class="small muted">${esc(EXTRAS[k].desc)}</span></span><b class="v">${isNaN(num(xVal(p,k)))?'Consulte':'+ '+brl(num(xVal(p,k)))}</b></label>`).join('')}`:''}
   <div class="total"><span>Total</span><span id="pvTot"></span></div>
   <button class="btn${ch?' done':''}" style="width:100%" id="pvPick" ${res&&!ch?'disabled':''}>${ch?'Escolhido · desfazer':res?esc(p.status):'Tenho interesse'}</button>
-  <div id="pvWa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div></div>`;
+  <div id="pvWa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;align-items:center"><span class="small muted">Compartilhar:</span><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Olha esse filhote no Meu Pet Ideal: '+p.nome+' '+pupUrl(p.id))}">${ico('chat')}WhatsApp</a><button type="button" class="btn ghost sm" id="pvCopy">${ico('share')}Copiar link</button></div></div>`;
  $('#pupView').classList.remove('hidden');if(!keep){$('#pupView').scrollTop=0;$('#pvBack').focus()}else if(!ch)sel.forEach(k=>{const i=$(`#pvBody [data-x="${k}"]`);if(i)i.checked=true});pvTotal()}
+const pupUrl=id=>location.origin+location.pathname+'#filhote-'+id;
+$('#pupView').addEventListener('click',async e=>{if(!e.target.closest('#pvCopy'))return;try{await navigator.clipboard.writeText(pupUrl(viewId));toast('Link copiado! Cole no WhatsApp ou no Instagram.')}catch(x){toast(pupUrl(viewId))}});
 const pvSel=()=>$$('#pvBody [data-x]:checked').map(x=>x.dataset.x);
 function pvTotal(){const p=PUPS.find(x=>x.id===viewId),ex=pvSel(),t=total(p,ex),ch=me.escolhas.some(x=>x.id===viewId);
  $('#pvTot').textContent=t?brl(t):'Consulte o canil';
@@ -1004,21 +1074,25 @@ function openRes(p,ex){const v=num(PIX.valor),link=/^https:\/\//i.test(PIX.link)
  $('#rsYes').onclick=()=>{me.escolhas.push({id:p.id,em:Date.now(),extras:ex});saveMe();$('#resModal').classList.add('hidden');renderPups();renderPerfil();openView(p.id);toast(p.nome+' foi para o seu perfil! Aguardando a entrada.')}}
 $('#pvBody').addEventListener('scroll',e=>{if(e.target.id!=='pvGal')return;const i=Math.round(e.target.scrollLeft/e.target.clientWidth);$$('#pvBody .thumbs button').forEach((b,j)=>b.setAttribute('aria-current',i===j))},true);
 $('#pvAdm').onclick=e=>{const p=PUPS.find(x=>x.id===viewId);if(e.target.closest('[data-ved]'))openPup(p);if(e.target.closest('[data-vdel]'))delPup(p)};
-$('#pvBack').onclick=()=>$('#pupView').classList.add('hidden');
+const closeView=()=>{$('#pupView').classList.add('hidden');if(location.hash.startsWith('#filhote-'))history.replaceState(null,'','#inicio')};
+$('#pvBack').onclick=closeView;
 addEventListener('keydown',e=>{if(!$('#resModal').classList.contains('hidden')){if(e.key==='Escape')$('#resModal').classList.add('hidden');return}
  if($('#pupView').classList.contains('hidden')||!$('#pupModal').classList.contains('hidden'))return;
- if(e.key==='Escape')$('#pupView').classList.add('hidden');if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.tagName!=='INPUT'){const b=$(`#pvBody [data-g="${e.key==='ArrowLeft'?-1:1}"]`);b?.click()}});
+ if(e.key==='Escape')closeView();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.tagName!=='INPUT'){const b=$(`#pvBody [data-g="${e.key==='ArrowLeft'?-1:1}"]`);b?.click()}});
 $('#pChosen').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m)openView(m.closest('li').querySelector('[data-unpick]')?.dataset.unpick)});
 applyTxt();
 function renderAll(){renderAdmin();renderPerfil();renderFilter();renderPups();renderBreed();renderCmp();renderQuiz();renderAjuda()}
+for(const i of $$('input[type=password]')){const w=document.createElement('div');w.className='pw';i.before(w);w.append(i);
+ const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Mostrar senha');b.innerHTML=ico('eye');w.append(b);
+ b.onclick=()=>{const v=i.type==='password';i.type=v?'text':'password';b.innerHTML=ico(v?'eyeoff':'eye');b.setAttribute('aria-label',v?'Esconder senha':'Mostrar senha')}}
 const lg=dog('pug');$('#hdrLogo').innerHTML=lg;$('#ftLogo').innerHTML=dog('pug','#ffffff');
 applyPrefs();authArt();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyPrefs);
 const rerender=()=>{if(me){renderPups();renderPerfil();renderAjuda();renderAdmin();if(!$('#pupView').classList.contains('hidden')){PUPS.some(p=>p.id===viewId)?openView(viewId,true):$('#pupView').classList.add('hidden')}}};
-db.collection('pups').orderBy('criado','desc').onSnapshot(q=>{PUPS.length=0;q.forEach(d=>RACAS[d.data().raca]&&PUPS.push({id:d.id,...d.data()}));rerender()},e=>console.error(e));
+db.collection('pups').orderBy('criado','desc').onSnapshot(q=>{PUPS.length=0;q.forEach(d=>RACAS[d.data().raca]&&PUPS.push({id:d.id,...d.data()}));pupsOk=true;rerender();if(me&&pendingId&&PUPS.some(p=>p.id===pendingId)){openView(pendingId);pendingId=null}},e=>console.error(e));
 db.doc('config/site').onSnapshot(s=>{const c=s.data()||{};
  if(c.contatos)CONTATOS.forEach(k=>{const x=c.contatos.find(y=>y.nome===k.nome);for(const f of['whats','fone','foto'])x&&x[f]?k[f]=x[f]:delete k[f]});
- if(c.textos)TXT=c.textos;if(c.extras)for(const k in EXTRAS)Object.assign(EXTRAS[k],c.extras[k]);if(c.pix)Object.assign(PIX,c.pix);if(c.faq)FAQ=c.faq;
+ if(c.textos)TXT=c.textos;if(c.extras)for(const k in EXTRAS)Object.assign(EXTRAS[k],c.extras[k]);if(c.pix)Object.assign(PIX,c.pix);if(c.faq)FAQ=c.faq.map(x=>Array.isArray(x)?x:[x.q,x.a]);
  if(c.racas)for(const k in RACAS)if(c.racas[k])RACAS[k]=c.racas[k];
  applyTxt();renderFaq();breedTabs();if(me){renderBreed();renderCmp();renderQuiz()}rerender()},e=>console.error(e));
 splash(()=>auth.onAuthStateChanged(u=>u?login(u):showAuth()));
